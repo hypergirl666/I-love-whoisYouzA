@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Warframe-архив</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body class="warframe-page">
+<div class="wf-full-bg" aria-hidden="true"></div>
+
+<div class="container wf-content">
+  <div class="zone-header">
+    <h1>🪐 Warframe-архив</h1>
+    <a class="back-hub mono" href="../index.html">← назад в хаб</a>
+  </div>
+
+  <p style="color:var(--dim)">Здесь всё началось. Выбери планету на звёздной карте — перенесёмся туда и откроем ленту полароидов.</p>
+
+  <div class="star-map" id="starMapBox">
+    <div class="loading-line mono">▸ орбитальный канал · выбери планету для перехода</div>
+    <svg viewBox="0 0 800 340" id="starSvg"></svg>
+    <div class="planet-warp-veil" id="planetWarpVeil" aria-hidden="true"></div>
+  </div>
+
+  <div id="wallSection" style="display:none">
+    <div class="planet-bar">
+      <div class="planet-bar-left">
+        <span class="planet-badge" id="planetBadge"></span>
+        <h2 class="mono" style="color:var(--pink);margin:0" id="wallTitle"></h2>
+      </div>
+      <button class="btn cyan small" id="backToMapBtn" type="button">← к планетам</button>
+    </div>
+
+    <div class="wf-vertical-ribbon" id="wall"></div>
+  </div>
+</div>
+
+<div class="easter" id="easter" title="">🚀</div>
+<script src="../js/main.js"></script>
+<script src="../js/warframe.js"></script>
+</body>
+</html>

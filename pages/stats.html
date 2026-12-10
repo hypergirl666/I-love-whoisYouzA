@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Статистика</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div class="container">
+  <div class="zone-header">
+    <h1>📊Статистика сервера</h1>
+    <a class="back-hub mono" href="../index.html">← назад в хаб</a>
+  </div>
+
+  <p style="color:var(--dim);margin-bottom:20px">Тапни по плашке — под ней спрятана микро-история.</p>
+
+  <div class="stat-grid" id="statGrid"></div>
+
+  <h2 class="mono" style="color:var(--cyan);margin:40px 0 4px">хронология: листай вбок →</h2>
+  <div class="timeline-scroll">
+    <div class="timeline" id="timeline"></div>
+  </div>
+
+  <div style="text-align:center;margin-top:30px">
+    <button class="btn" onclick="spinRoulette()">🎰 случайное воспоминание</button>
+  </div>
+</div>
+
+<div class="easter" id="easter" title="">🛰️</div>
+<script src="../js/main.js"></script>
+<script src="../js/stats.js"></script>
+</body>
+</html>

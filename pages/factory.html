@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Завод</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div class="container">
+  <div class="zone-header">
+    <h1>⚙️Завод</h1>
+    <a class="back-hub mono" href="../index.html">← назад в хаб</a>
+  </div>
+
+  <p style="color:var(--dim)">Ты никогда не был манипулятором… <b style="color:var(--pink)">поэтому сейчас ты им станешь!</b><br>
+  Кликай по манипуляторам, чтобы разворачивать их в нужную сторону. Деталь не туда — лента забьётся. Разгружай тапом по ней.</p>
+
+  <div class="factory" id="factory">
+    <div class="gear-spin" style="top:8px;left:20px">⚙️</div>
+    <div class="gear-spin" style="top:30px;left:60px;animation-duration:3s;animation-direction:reverse">⚙️</div>
+    <div class="smoke" style="top:14px;right:60px"></div>
+    <div class="smoke" style="top:14px;right:60px;animation-delay:1s"></div>
+    <div class="smoke" style="top:14px;right:60px;animation-delay:2s"></div>
+    <div class="lamp" style="top:12px;left:45%;background:#3fb950"></div>
+    <div class="lamp" style="top:12px;left:50%;background:var(--pink);animation-delay:.6s"></div>
+    <div class="lamp" style="top:12px;left:55%;background:var(--cyan);animation-delay:.3s"></div>
+
+    <div class="belt" id="belt" style="top:70px"></div>
+    <div class="jam-label mono" id="jamLabel">⚠️ ЗАТОР! тапни, чтобы разгрузить</div>
+
+    <!-- манипуляторы (позиции в js) -->
+    <div class="box" style="left:8%;bottom:20px;border-color:#88c0d0">📦 Ящик:<br>ШЕСТЕРЁНКИ</div>
+    <div class="box" style="left:42%;bottom:20px;border-color:#a3be8c">📦 Ящик:<br>БОЛТЫ</div>
+    <div class="box" style="right:8%;bottom:20px;border-color:var(--pink)">📦 Ящик:<br>СЕРДЕЧКИ</div>
+  </div>
+
+  <div class="factory-hud">
+    <div class="hud-box">⚙️ шестерёнки: <b id="cGear">0</b>/3</div>
+    <div class="hud-box">🔩 болты: <b id="cBolt">0</b>/3</div>
+    <div class="hud-box">❤️ сердечки: <b id="cHeart">0</b>/3</div>
+    <div class="hud-box">💥 заторов разгружено: <b id="cJam">0</b></div>
+  </div>
+  <div class="mc-msg" id="factoryMsg"></div>
+</div>
+
+<div class="easter" id="easter" title="">🧯</div>
+<script src="../js/main.js"></script>
+<script src="../js/factorio.js"></script>
+</body>
+</html>

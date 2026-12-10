@@ -1,0 +1,539 @@
+/* ============================================================
+   main.js — общая логика: счётчик, достижения, рулетка, звук
+   МЕНЯТЬ ТУТ:
+     START_DATE  — дата начала отношений (одна константа!)
+     MEMORIES    — список воспоминаний для рулетки
+     ACH_LIST    — список всех достижений
+   ============================================================ */
+
+// === ДАТА НАЧАЛА ОТНОШЕНИЙ ===
+const START_DATE = new Date('2026-07-03T00:00:00');
+
+// === ВОСПОМИНАНИЯ ДЛЯ РУЛЕТКИ ===
+// short — краткое описание для сектора колеса
+// caption — полное описание для окна воспоминания
+const MEMORIES = [
+  { img: '', emoji: '🌙', short: 'Ночь до 6 утра', caption: 'Первая ночь, когда мы не заметили, как проговорили до 6 утра.' },
+  { img: '', emoji: '🎮', short: 'Первая катка', caption: 'Ты впервые кинула мне «го катку», а я притворился, что не волнуюсь.' },
+  { img: '', emoji: '😹', short: 'Мем в 3 ночи', caption: 'Тот мем в 3 ночи, после которого я понял: это мой человек.' },
+  { img: '', emoji: '📱', short: 'Три спокойной ночи', caption: 'Скрин, где ты написала «спокойной ночи» трижды, потому что не хотела отпускать.' },
+  { img: '', emoji: '🎧', short: 'Войс на 47 минут', caption: 'Войс на 47 минут. 45 из них — смех.' },
+  { img: '', emoji: '☕', short: 'Забота в избранном', caption: '«а ты съел сегодня?» — первое проявление заботы, которое я сохранил в избранном.' },
+];
+
+// === ДОСТИЖЕНИЯ ===
+const ACH_LIST = {
+  zone_stats:    ['Аналитик',      'Заглянул в статистику'],
+  zone_warframe: ['Космический архивариус', 'Открыл Warframe-архив'],
+  zone_factory:  ['Смена закрыта', 'Разобрался с заводом'],
+  zone_bugfix:   ['Сеньор-пофиксер', 'Починил все баги'],
+  zone_minecraft:['Строитель',     'Собрал дом'],
+  first_block:   ['Первый блок',   'Поставил первый блок'],
+  half_house:    ['Половина',      'Дом наполовину готов'],
+  roulette:      ['Гэмблер',       'Крутанул рулетку воспоминаний'],
+  easter_stats:  ['Любопытный',    'Нашёл пасхалку'],
+  secret_word:   ['Взломщик сердец', 'Угадал секретное слово'],
+};
+
+/* ---------- хранилище ---------- */
+const LS = {
+  get(k, d){ try{ return JSON.parse(localStorage.getItem(k)) ?? d }catch(e){ return d } },
+  set(k, v){ localStorage.setItem(k, JSON.stringify(v)) },
+};
+const ZONES_KEY = 'ns_zones';
+const DONE_KEY  = 'ns_done';
+const ACH_KEY   = 'ns_ach';
+const MUTE_KEY  = 'ns_muted';
+const SEEN_MEM_KEY = 'ns_seen_memories';
+
+function markZoneVisited(zone){
+  const z = LS.get(ZONES_KEY, {}); z[zone] = true; LS.set(ZONES_KEY, z);
+}
+function completeZone(zone){
+  const d = LS.get(DONE_KEY, {}); d[zone] = true; LS.set(DONE_KEY, d);
+}
+function zonesDoneCount(){
+  const d = LS.get(DONE_KEY, {});
+  return ['factory','bugfix','minecraft'].filter(z => d[z]).length
+       + ['stats','warframe'].filter(z => LS.get(ZONES_KEY,{})[z]).length;
+}
+function isFinaleOpen(){
+  const d = LS.get(DONE_KEY, {});
+  return d.factory && d.bugfix && d.minecraft && LS.get(ZONES_KEY,{}).stats && LS.get(ZONES_KEY,{}).warframe;
+}
+
+/* ---------- достижения ---------- */
+function unlockAch(id){
+  const list = LS.get(ACH_KEY, []);
+  if (list.includes(id)) return false;
+  list.push(id); LS.set(ACH_KEY, list);
+  const [title, desc] = ACH_LIST[id] || [id, ''];
+  toast(`🏆 Достижение получено!<b>${title}</b>${desc}`);
+  playClick(1200);
+  return true;
+}
+function toast(html){
+  let t = document.getElementById('toast');
+  if (!t){ t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); }
+  t.innerHTML = html; t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => t.classList.remove('show'), 3800);
+}
+
+/* ---------- звук клика ---------- */
+let audioCtx = null;
+function playClick(freq = 880){
+  if (LS.get(MUTE_KEY, false)) return;
+  try{
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = 'square'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.05, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.12);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + 0.12);
+  }catch(e){}
+}
+function toggleMute(){
+  LS.set(MUTE_KEY, !LS.get(MUTE_KEY, false));
+  updateMuteBtn(); return LS.get(MUTE_KEY, false);
+}
+function updateMuteBtn(){
+  const b = document.getElementById('muteBtn');
+  if (b) b.textContent = LS.get(MUTE_KEY, false) ? '🔇 звук выкл' : '🔊 звук';
+}
+
+/* ---------- модалки ---------- */
+function showModal(title, html, overlayId = 'overlay'){
+  const prev = document.getElementById(overlayId);
+  if (prev) prev.remove();
+  const ov = document.createElement('div');
+  ov.className = 'overlay';
+  ov.id = overlayId;
+  if (overlayId === 'memDetailOverlay') ov.style.zIndex = '130';
+  ov.innerHTML = `<div class="modal-wrap"><div class="modal">
+      <button class="close-x" type="button">✕</button>
+      <h3>${title}</h3>${html}</div></div>`;
+  ov.querySelector('.close-x').onclick = () => ov.remove();
+  ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+  document.body.appendChild(ov);
+  playClick();
+  return ov;
+}
+function closeModal(){
+  const ov = document.getElementById('overlay');
+  if (ov) ov.remove();
+}
+
+/* ---------- отдельная зона «Случайные воспоминания» (колесо рулетки) ---------- */
+let wheelAngle = 0;
+let wheelSpinning = false;
+let spinStreak = 0;
+let luckBoost = false;
+const RECENT_MEM_KEY = 'ns_recent_memories';
+const SLOT_SYMBOLS = ['💋', '❄️', '🎰', '✨'];
+const SLOT_PERKS = [
+  'Джекпот 3 января: один внеплановый поцелуй при встрече 💋',
+  'Зимний бонус: тёплые обнимашки без очереди ❄️',
+  'Счастливый спин: право выбрать следующий фильм или катку 🎰',
+  'Искра удачи: +100 к настроению на весь вечер ✨',
+];
+
+function getSeenMemories(){
+  const raw = LS.get(SEEN_MEM_KEY, []);
+  return raw.filter(i => Number.isInteger(i) && i >= 0 && i < MEMORIES.length);
+}
+
+function getRecentMemories(){
+  const raw = LS.get(RECENT_MEM_KEY, []);
+  return raw.filter(i => Number.isInteger(i) && i >= 0 && i < MEMORIES.length);
+}
+
+function pushRecentMemory(idx){
+  const list = getRecentMemories().filter(x => x !== idx);
+  list.unshift(idx);
+  LS.set(RECENT_MEM_KEY, list.slice(0, 5));
+}
+
+function buildWheelSvg(seenSet){
+  const n = MEMORIES.length;
+  const step = 360 / n;
+  const r = 148;
+  const cx = 160, cy = 160;
+  let paths = '';
+
+  for (let i = 0; i < n; i++){
+    const startDeg = i * step - 90;
+    const endDeg = startDeg + step;
+    const a1 = (startDeg * Math.PI) / 180;
+    const a2 = (endDeg * Math.PI) / 180;
+    const x1 = cx + r * Math.cos(a1);
+    const y1 = cy + r * Math.sin(a1);
+    const x2 = cx + r * Math.cos(a2);
+    const y2 = cy + r * Math.sin(a2);
+    const largeArc = step > 180 ? 1 : 0;
+    const opened = seenSet.has(i);
+    const baseFill = opened ? (i % 2 === 0 ? '#1d2d42' : '#2b1c3b') : '#151b24';
+    const stroke = opened ? 'rgba(0,229,255,.55)' : 'rgba(255,45,149,.25)';
+
+    const midDeg = startDeg + step / 2;
+    const midRad = (midDeg * Math.PI) / 180;
+    const tx = cx + r * 0.62 * Math.cos(midRad);
+    const ty = cy + r * 0.62 * Math.sin(midRad);
+    const label = opened ? (MEMORIES[i].short || `Воспоминание ${i + 1}`) : '•';
+
+    paths += `
+      <g>
+        <path d="M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z"
+              fill="${baseFill}" stroke="${stroke}" stroke-width="1.5"/>
+        <path d="M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z"
+              fill="url(#sectorHatch)" opacity="0.55"/>
+        <text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}"
+              text-anchor="middle" dominant-baseline="middle"
+              transform="rotate(${(midDeg + 90).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)})"
+              fill="${opened ? '#f0f6fc' : '#7d8590'}"
+              font-family="var(--mono)" font-size="${opened ? '10' : '14'}">${escapeSvgText(label)}</text>
+      </g>`;
+  }
+
+  return `
+    <svg viewBox="0 0 320 320" class="roulette-wheel-svg">
+      <defs>
+        <pattern id="sectorHatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+          <line x1="0" y1="0" x2="0" y2="8" stroke="rgba(255,255,255,0.06)" stroke-width="1.5"/>
+          <circle cx="4" cy="4" r="0.7" fill="rgba(255,45,149,0.14)"/>
+        </pattern>
+        <radialGradient id="wheelRimShade" cx="50%" cy="50%" r="50%">
+          <stop offset="68%" stop-color="rgba(0,0,0,0)"/>
+          <stop offset="100%" stop-color="rgba(5,8,14,0.48)"/>
+        </radialGradient>
+      </defs>
+      ${paths}
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="url(#wheelRimShade)" pointer-events="none"/>
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(255,45,149,.45)" stroke-width="2" pointer-events="none"/>
+      <circle cx="${cx}" cy="${cy}" r="18" fill="#0d1117" stroke="var(--cyan)" stroke-width="2" pointer-events="none"/>
+      <circle cx="${cx}" cy="${cy}" r="6" fill="var(--pink)" pointer-events="none"/>
+    </svg>`;
+}
+
+function escapeSvgText(str){
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function openMemoryDetail(idx){
+  const m = MEMORIES[idx];
+  const pic = m.img
+    ? `<img src="${m.img}" style="width:100%;border-radius:10px;margin-bottom:12px">`
+    : `<div style="height:130px;border-radius:10px;margin-bottom:12px;display:flex;align-items:center;justify-content:center;font-size:3.2rem;background:linear-gradient(135deg,rgba(255,45,149,.22),rgba(0,229,255,.22))">${m.emoji}</div>`;
+
+  const ov = showModal(
+    `${m.emoji} ${m.short || 'Воспоминание'}`,
+    `${pic}<p>${m.caption}</p><div style="text-align:right;margin-top:18px"><button class="btn small" id="closeMemDetailBtn" type="button">закрыть и крутить дальше</button></div>`,
+    'memDetailOverlay'
+  );
+  ov.querySelector('#closeMemDetailBtn').onclick = () => ov.remove();
+}
+
+function renderSnowflakes(container){
+  const flakes = ['❄', '✦', '·', '💋'];
+  for (let i = 0; i < 24; i++){
+    const s = document.createElement('span');
+    s.className = 'roulette-flake';
+    const isKiss = i % 6 === 2;
+    s.textContent = isKiss ? '💋' : flakes[i % 3];
+    s.style.left = (Math.random() * 100) + '%';
+    s.style.fontSize = isKiss ? (0.95 + Math.random() * 0.45) + 'rem' : (0.7 + Math.random() * 0.7) + 'rem';
+    s.style.opacity = isKiss ? '0.32' : (0.18 + Math.random() * 0.35).toFixed(2);
+    s.style.animationDuration = (7 + Math.random() * 8) + 's';
+    s.style.animationDelay = (-Math.random() * 10) + 's';
+    container.appendChild(s);
+  }
+}
+
+function renderRecentDropsHtml(){
+  const recent = getRecentMemories();
+  if (!recent.length){
+    return `<p class="mono" style="color:var(--dim);font-size:.76rem">пока пусто — крутани колесо, чтобы поймать дроп</p>`;
+  }
+  return recent.map(idx => {
+    const m = MEMORIES[idx];
+    return `<button class="recent-drop-item" type="button" data-mem-idx="${idx}">
+      <span>${m.emoji}</span>
+      <span class="mono">${escapeSvgText(m.short || 'Воспоминание')}</span>
+    </button>`;
+  }).join('');
+}
+
+function attachRecentDropHandlers(screen){
+  screen.querySelectorAll('.recent-drop-item').forEach(btn => {
+    btn.onclick = () => {
+      const idx = Number(btn.dataset.memIdx);
+      if (!Number.isNaN(idx) && MEMORIES[idx]){
+        playClick(860);
+        openMemoryDetail(idx);
+      }
+    };
+  });
+}
+
+function renderRouletteScreen(){
+  closeModal();
+  const seen = new Set(getSeenMemories());
+  const remaining = MEMORIES.map((_, idx) => idx).filter(idx => !seen.has(idx));
+  const allDone = remaining.length === 0;
+
+  const screen = document.createElement('div');
+  screen.className = 'roulette-screen';
+  screen.id = 'rouletteScreen';
+  screen.innerHTML = `
+    <div class="roulette-bg-kisses" aria-hidden="true"></div>
+    <div class="roulette-snow" id="rouletteSnow" aria-hidden="true"></div>
+    <div class="roulette-garland" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+
+    <div class="roulette-top">
+      <h2 class="mono">🎰 Случайные воспоминания</h2>
+      <button class="btn cyan small" id="exitRouletteBtn" type="button">← назад</button>
+    </div>
+
+    <div class="roulette-note mono">поцелуйчики на удачу 💋</div>
+
+    <div class="roulette-layout">
+      <aside class="side-panel mono">
+        <div class="side-panel-title">🎲 Счётчик удачи</div>
+        <div class="luck-stat"><span>серия спинов:</span><b id="spinStreakVal">${spinStreak}</b></div>
+        <div class="luck-stat"><span>шанс поцелуя:</span><b id="kissChanceVal">${luckBoost ? '99%' : '68%'}</b></div>
+        <button class="btn cyan small" id="boostLuckBtn" type="button" style="width:100%;margin-top:10px">
+          ${luckBoost ? '✨ буст активен' : '💋 зарядить поцелуй'}
+        </button>
+      </aside>
+
+      <div class="roulette-center">
+        <div class="roulette-stage">
+          <div class="roulette-pointer">▼</div>
+          <div class="roulette-wheel-wrap" id="wheelWrap" style="transform:rotate(${wheelAngle}deg)">
+            ${buildWheelSvg(seen)}
+          </div>
+        </div>
+
+        <div class="roulette-controls">
+          <div class="spin-cta-wrap ${allDone ? 'all-done' : ''}" id="spinCtaWrap">
+            ${allDone ? '<div class="fireworks-layer" aria-hidden="true"></div>' : ''}
+            <button class="btn ${allDone ? 'done-banner-btn' : ''}" id="spinWheelBtn" type="button" ${allDone ? 'disabled' : ''}>
+              ${allDone ? 'все воспоминания открыты' : 'крутить рулетку'}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <aside class="side-panel mono">
+        <div class="side-panel-title">🃏 Последние дропы</div>
+        <div class="recent-drops-list" id="recentDropsList">
+          ${renderRecentDropsHtml()}
+        </div>
+      </aside>
+    </div>
+
+    <section class="mini-slot-box mono">
+      <div class="mini-slot-header">
+        <span>🍒 Мини-слот удачи</span>
+        <button class="btn cyan small" id="pullSlotBtn" type="button">дёрнуть рычаг</button>
+      </div>
+      <div class="mini-slot-reels">
+        <div class="slot-reel" id="slotR1">💋</div>
+        <div class="slot-reel" id="slotR2">❄️</div>
+        <div class="slot-reel" id="slotR3">🎰</div>
+      </div>
+      <div class="mini-slot-result" id="slotResult">нажми «дёрнуть рычаг» — посмотрим, что принесёт удача</div>
+    </section>
+  `;
+
+  document.body.appendChild(screen);
+  renderSnowflakes(screen.querySelector('#rouletteSnow'));
+  attachRecentDropHandlers(screen);
+  playClick(760);
+
+  screen.querySelector('#exitRouletteBtn').onclick = () => {
+    if (wheelSpinning) return;
+    screen.remove();
+    playClick(520);
+  };
+
+  const boostBtn = screen.querySelector('#boostLuckBtn');
+  boostBtn.onclick = () => {
+    luckBoost = !luckBoost;
+    playClick(luckBoost ? 1240 : 640);
+    boostBtn.textContent = luckBoost ? '✨ буст активен' : '💋 зарядить поцелуй';
+    const chanceEl = screen.querySelector('#kissChanceVal');
+    if (chanceEl) chanceEl.textContent = luckBoost ? '99%' : '68%';
+    if (luckBoost){
+      toast('<b>💋 Заряд удачи</b>поцелуйчики добавили везения на спин!');
+    }
+  };
+
+  const pullSlotBtn = screen.querySelector('#pullSlotBtn');
+  const slotResult = screen.querySelector('#slotResult');
+  pullSlotBtn.onclick = () => {
+    playClick(920);
+    pullSlotBtn.disabled = true;
+    const r1 = screen.querySelector('#slotR1');
+    const r2 = screen.querySelector('#slotR2');
+    const r3 = screen.querySelector('#slotR3');
+    let ticks = 0;
+    const timer = setInterval(() => {
+      ticks++;
+      r1.textContent = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
+      r2.textContent = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
+      r3.textContent = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
+      if (ticks >= 10){
+        clearInterval(timer);
+        const match = luckBoost || Math.random() < 0.55;
+        const pick = SLOT_SYMBOLS[Math.floor(Math.random() * SLOT_SYMBOLS.length)];
+        if (match){
+          r1.textContent = pick;
+          r2.textContent = pick;
+          r3.textContent = pick;
+          const perk = SLOT_PERKS[Math.floor(Math.random() * SLOT_PERKS.length)];
+          slotResult.textContent = perk;
+          playClick(1480);
+        } else {
+          r1.textContent = '💋';
+          r2.textContent = '❄️';
+          r3.textContent = '✨';
+          slotResult.textContent = 'почти джекпот! заряди поцелуй слева и попробуй ещё раз 💋';
+          playClick(620);
+        }
+        pullSlotBtn.disabled = false;
+      }
+    }, 75);
+  };
+
+  const spinBtn = screen.querySelector('#spinWheelBtn');
+  if (!allDone && spinBtn){
+    spinBtn.onclick = () => {
+      if (wheelSpinning) return;
+      const curSeen = new Set(getSeenMemories());
+      const pool = MEMORIES.map((_, idx) => idx).filter(idx => !curSeen.has(idx));
+      if (!pool.length) return;
+
+      wheelSpinning = true;
+      spinBtn.disabled = true;
+      spinStreak++;
+      const streakEl = screen.querySelector('#spinStreakVal');
+      if (streakEl) streakEl.textContent = spinStreak;
+
+      unlockAch('roulette');
+
+      const chosenIdx = pool[Math.floor(Math.random() * pool.length)];
+      const n = MEMORIES.length;
+      const step = 360 / n;
+      const centerOfChosen = chosenIdx * step + step / 2;
+      const targetMod = (360 - (centerOfChosen % 360)) % 360;
+      const currentMod = ((wheelAngle % 360) + 360) % 360;
+      const extraTurns = luckBoost ? 7 : 5;
+      const delta = ((targetMod - currentMod) + 360) % 360 + 360 * extraTurns;
+      wheelAngle += delta;
+
+      const wrap = screen.querySelector('#wheelWrap');
+      wrap.style.transition = 'transform 3.2s cubic-bezier(0.16, 1, 0.3, 1)';
+      wrap.style.transform = `rotate(${wheelAngle}deg)`;
+      playClick(980);
+
+      setTimeout(() => {
+        curSeen.add(chosenIdx);
+        LS.set(SEEN_MEM_KEY, [...curSeen]);
+        pushRecentMemory(chosenIdx);
+
+        wrap.style.transition = 'none';
+        wrap.innerHTML = buildWheelSvg(curSeen);
+
+        const recentBox = screen.querySelector('#recentDropsList');
+        if (recentBox){
+          recentBox.innerHTML = renderRecentDropsHtml();
+          attachRecentDropHandlers(screen);
+        }
+
+        const stillLeft = MEMORIES.some((_, i) => !curSeen.has(i));
+        if (!stillLeft){
+          const ctaWrap = screen.querySelector('#spinCtaWrap');
+          if (ctaWrap){
+            ctaWrap.classList.add('all-done');
+            ctaWrap.innerHTML = `
+              <div class="fireworks-layer" aria-hidden="true"></div>
+              <button class="btn done-banner-btn" id="spinWheelBtn" type="button" disabled>все воспоминания открыты</button>
+            `;
+          }
+        } else {
+          spinBtn.disabled = false;
+        }
+        wheelSpinning = false;
+        openMemoryDetail(chosenIdx);
+      }, 3250);
+    };
+  }
+}
+
+function spinRoulette(){
+  renderRouletteScreen();
+}
+
+function openMemoryZone(){
+  renderRouletteScreen();
+}
+
+/* ---------- инициализация хаба ---------- */
+function initHub(){
+  const daysEl = document.getElementById('days');
+  if (daysEl){
+    const days = Math.max(1, Math.floor((Date.now() - START_DATE.getTime()) / 86400000));
+    daysEl.textContent = days;
+  }
+  const up = document.getElementById('uptime');
+  if (up){
+    const s = Math.floor((Date.now() - START_DATE.getTime()) / 1000);
+    up.textContent = `${Math.floor(s/86400)}d ${Math.floor(s%86400/3600)}h ${Math.floor(s%3600/60)}m ${s%60}s`;
+    setInterval(() => {
+      const s2 = Math.floor((Date.now() - START_DATE.getTime()) / 1000);
+      up.textContent = `${Math.floor(s2/86400)}d ${Math.floor(s2%86400/3600)}h ${Math.floor(s2%3600/60)}m ${s2%60}s`;
+    }, 1000);
+  }
+
+  const z = LS.get(ZONES_KEY, {}), d = LS.get(DONE_KEY, {});
+  document.querySelectorAll('.zone-card').forEach(card => {
+    const zone = card.dataset.zone;
+    const st = card.querySelector('[data-status]');
+    const done = d[zone] || z[zone];
+    if (done){ st.textContent = 'пройдено ✓'; st.className = 'zone-status done'; }
+    else if (zone === 'finale' && !isFinaleOpen()){
+      st.textContent = '🔒 locked'; card.classList.add('locked');
+      card.addEventListener('click', e => {
+        e.preventDefault();
+        showModal('🔒 Закрыто', `<p>Финал откроется, когда будут изучены все остальные разделы.<br><br>Прогресс: <b style="color:var(--cyan)">${zonesDoneCount()} / 5</b></p>`);
+      });
+    } else { st.textContent = 'открыто'; }
+  });
+
+  const ac = document.getElementById('achCount');
+  if (ac) ac.textContent = LS.get(ACH_KEY, []).length + '/' + Object.keys(ACH_LIST).length;
+
+  const rb = document.getElementById('rouletteBtn');
+  if (rb) rb.onclick = openMemoryZone;
+
+  const ab = document.getElementById('achBtn');
+  if (ab) ab.onclick = () => {
+    const got = LS.get(ACH_KEY, []);
+    const rows = Object.entries(ACH_LIST).map(([id,[t,ds]]) =>
+      `<p style="margin:8px 0;font-size:.85rem">${got.includes(id) ? '🏆' : '🔒'} <b style="color:${got.includes(id)?'var(--cyan)':'var(--dim)'}">${t}</b> <span style="color:var(--dim)">— ${ds}</span></p>`).join('');
+    showModal('🏆 Достижения', rows);
+  };
+
+  const mb = document.getElementById('muteBtn');
+  if (mb){ mb.onclick = () => { toggleMute() ? null : playClick(); }; updateMuteBtn(); }
+}
+
+function openMemoryZone(){
+  renderRouletteScreen();
+}
+
+initHub();

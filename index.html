@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>НАШ СЕРВЕР ❤</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="container">
+
+  <header class="hub-header">
+    <div class="hub-title">НАШ СЕРВЕР</div>
+    <div class="status-line mono">whoisYouzA: <span class="on">online</span> · HyperGirl: <span class="on">online</span></div>
+    <div class="days-counter mono">дней вместе: <b id="days">…</b></div>
+
+    <div class="avatars">
+      <div>
+        <div class="avatar">YZ</div>
+        <div class="avatar-tag">whoisYouzA<br>lvl 21 · support</div>
+      </div>
+      <div>
+        <div class="avatar hyper">HG</div>
+        <div class="avatar-tag">HyperGirl<br>lvl 20 · dps</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="zone-map" id="zoneMap">
+    <a class="zone-card" href="pages/stats.html" data-zone="stats">
+      <span class="zone-status todo" data-status></span>
+      <div class="zone-name">📊 Статистика + хронология</div>
+      <div class="zone-desc">Дашборд нашей переписки и таймлайн по месяцам. Цифры, скрины, «в этот день мы впервые…»</div>
+      <div class="zone-glow"></div>
+    </a>
+    <a class="zone-card" href="pages/warframe.html" data-zone="warframe">
+      <span class="zone-status todo" data-status></span>
+      <div class="zone-name">🪐 Warframe-архив</div>
+      <div class="zone-desc">Звёздная карта узлов истории и стена скриншотов-полароидов. Где всё началось.</div>
+      <div class="zone-glow"></div>
+    </a>
+    <a class="zone-card" href="pages/factory.html" data-zone="factory">
+      <span class="zone-status todo" data-status></span>
+      <div class="zone-name">⚙️ Завод</div>
+      <div class="zone-desc">Собираем завод колб любви: расставь и поверни конвейеры, чтобы всё дошло до цели.</div>
+      <div class="zone-glow"></div>
+    </a>
+    <a class="zone-card" href="pages/bugfix.html" data-zone="bugfix">
+      <span class="zone-status todo" data-status></span>
+      <div class="zone-name">🐛 Почини баг</div>
+      <div class="zone-desc">Терминал, псевдокод, красная строка. Пофиксить — значит полюбить.</div>
+      <div class="zone-glow"></div>
+    </a>
+    <a class="zone-card" href="pages/minecraft.html" data-zone="minecraft">
+      <span class="zone-status todo" data-status></span>
+      <div class="zone-name">⛏️ Собери дом</div>
+      <div class="zone-desc">Майнкрафт-пазл: бери материалы из шкалы снизу и ставь на блоки с нужным номером.</div>
+      <div class="zone-glow"></div>
+    </a>
+    <a class="zone-card" href="pages/finale.html" data-zone="finale" id="finaleCard">
+      <span class="zone-status lock" data-status></span>
+      <div class="zone-name">💌 Финал</div>
+      <div class="zone-desc">Закрыто, пока не пройдены остальные зоны. Главный квест и секретное слово.</div>
+      <div class="zone-glow"></div>
+    </a>
+  </div>
+
+  <div class="hub-actions">
+    <button class="btn" id="rouletteBtn">🎰 случайные воспоминания</button>
+    <button class="btn cyan" id="achBtn">🏆 достижения (<span id="achCount">0</span>)</button>
+    <button class="btn cyan small" id="muteBtn">🔊 звук</button>
+  </div>
+
+  <p class="mono" style="text-align:center;color:var(--dim);margin-top:40px;font-size:.75rem">
+    uptime: <span id="uptime"></span> · hosted with ❤ on GitHub Pages
+  </p>
+</div>
+
+<script src="js/main.js"></script>
+</body>
+</html>

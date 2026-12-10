@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Почини баг</title>
+<link rel="stylesheet" href="../css/style.css">
+</head>
+<body>
+<div class="container">
+  <div class="zone-header">
+    <h1>🐛Почини баг</h1>
+    <a class="back-hub mono" href="../index.html">← назад в хаб</a>
+  </div>
+
+  <p style="color:var(--dim)">В коде нашей истории закрался баг. Тапни по <span style="color:#f85149">красной строке</span>, чтобы пофиксить. Не думай — просто тыкай.</p>
+
+  <div class="terminal" id="terminal">
+    <div class="log-stream" id="logStream"></div>
+    <div id="codeLines" style="position:relative;z-index:2"></div>
+  </div>
+
+  <div class="build-status" id="buildStatus"></div>
+</div>
+
+<div class="easter" id="easter" title="">🐞</div>
+<script src="../js/main.js"></script>
+<script src="../js/bugfix.js"></script>
+</body>
+</html>

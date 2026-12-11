@@ -50,10 +50,42 @@ const JOKES = [
 ];
 
 let stage = 0;
+let isCurrentBugFixed = false;
 const codeEl = document.getElementById('codeLines');
 const statusEl = document.getElementById('buildStatus');
+const actionsEl = document.getElementById('stageActions');
+
+function renderActions(){
+  if (!actionsEl) return;
+  actionsEl.innerHTML = '';
+
+  if (!isCurrentBugFixed) return;
+
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'btn cyan small';
+  btn.textContent = stage + 1 < STAGES.length ? 'дальше →' : 'завершить деплой →';
+  btn.onclick = () => {
+    playClick(880);
+    stage++;
+    if (stage < STAGES.length){
+      logLine('> ' + LOGS_FUN[stage], '#f0883e');
+      renderStage();
+    } else {
+      actionsEl.innerHTML = '';
+      statusEl.className = 'build-status ok';
+      statusEl.innerHTML = '🚀 ДЕПЛОЙ ПРОШЁЛ УСПЕШНО. Мы работаем стабильно. uptime: forever.';
+      completeZone('bugfix');
+      unlockAch('zone_bugfix');
+    }
+  };
+  actionsEl.appendChild(btn);
+}
 
 function renderStage(){
+  isCurrentBugFixed = false;
+  if (actionsEl) actionsEl.innerHTML = '';
+
   const s = STAGES[stage];
   codeEl.innerHTML = `<div class="ln"><span class="c"># ${s.file} (этап ${stage+1}/${STAGES.length})</span></div>`;
   s.lines.forEach((ln, i) => {
@@ -78,26 +110,20 @@ function logLine(txt, color){
 }
 
 function fixBug(el){
+  if (isCurrentBugFixed) return;
+  isCurrentBugFixed = true;
+
   playClick(1400);
-  el.classList.remove('bug'); el.classList.add('fixed');
-  el.innerHTML = '✓ ' + STAGES[stage].lines[STAGES[stage].bug].t.replace(/<span class="c">\/\/ BUG.*?<\/span>/, '');
-  // подменяем на исправленную строку
+  el.classList.remove('bug');
+  el.classList.add('fixed');
+  el.onclick = null;
   el.innerHTML = '✓ ' + FIXES[stage];
+
   logLine('> applying patch… ok', '#7ee787');
   logLine('> ' + JOKES[stage], '#a5d6ff');
   logLine('> ' + LOGS_OK[stage], '#3fb950');
-  setTimeout(() => {
-    stage++;
-    if (stage < STAGES.length){
-      logLine('> ' + LOGS_FUN[stage], '#f0883e');
-      setTimeout(renderStage, 800);
-    } else {
-      statusEl.className = 'build-status ok';
-      statusEl.innerHTML = '🚀 ДЕПЛОЙ ПРОШЁЛ УСПЕШНО. Мы работаем стабильно. uptime: forever.';
-      completeZone('bugfix');
-      unlockAch('zone_bugfix');
-    }
-  }, 900);
+
+  renderActions();
 }
 
 // фон: бегущие логи
@@ -110,6 +136,6 @@ renderStage();
 
 // пасхалка
 document.getElementById('easter').onclick = () => {
-  unlockAch('easter_stats');
+  unlockAch('easter_bugfix');
   showModal('🐞 Жук-путешественник', `<p>${EASTER_FACT}</p>`);
 };

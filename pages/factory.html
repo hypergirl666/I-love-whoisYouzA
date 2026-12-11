@@ -3,49 +3,103 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Завод</title>
+<title>Производственный кластер</title>
 <link rel="stylesheet" href="../css/style.css">
 </head>
-<body>
-<div class="container">
+<body class="factory-page">
+<div class="fac-full-bg" aria-hidden="true"></div>
+
+<div class="container fac-content">
   <div class="zone-header">
-    <h1>⚙️Завод</h1>
+    <h1>⚙️ Производственный кластер</h1>
     <a class="back-hub mono" href="../index.html">← назад в хаб</a>
   </div>
 
-  <p style="color:var(--dim)">Ты никогда не был манипулятором… <b style="color:var(--pink)">поэтому сейчас ты им станешь!</b><br>
-  Кликай по манипуляторам, чтобы разворачивать их в нужную сторону. Деталь не туда — лента забьётся. Разгружай тапом по ней.</p>
+  <!-- Экран 1: Карта цехов (как звёздная карта) -->
+  <section id="clusterMapView" class="fac-map-view">
+    <p class="fac-lead">
+      Построй три базовых цеха, чтобы наладить выпуск деталей, а затем объедини их в <b>реакторе колб любви</b>.
+    </p>
 
-  <div class="factory" id="factory">
-    <div class="gear-spin" style="top:8px;left:20px">⚙️</div>
-    <div class="gear-spin" style="top:30px;left:60px;animation-duration:3s;animation-direction:reverse">⚙️</div>
-    <div class="smoke" style="top:14px;right:60px"></div>
-    <div class="smoke" style="top:14px;right:60px;animation-delay:1s"></div>
-    <div class="smoke" style="top:14px;right:60px;animation-delay:2s"></div>
-    <div class="lamp" style="top:12px;left:45%;background:#3fb950"></div>
-    <div class="lamp" style="top:12px;left:50%;background:var(--pink);animation-delay:.6s"></div>
-    <div class="lamp" style="top:12px;left:55%;background:var(--cyan);animation-delay:.3s"></div>
+    <div class="fac-cluster-grid" id="clusterGrid">
+      <!-- Карточка 1: Цех шестерёнок -->
+      <div class="fac-hub-card" data-fac="gears" id="card-gears">
+        <div class="fac-hub-visual vis-gears">
+          <div class="fac-gear-big">⚙️</div>
+          <div class="fac-gear-small">⚙️</div>
+        </div>
+        <div class="fac-hub-badge mono" id="badge-gears">ОЖИДАЕТ СХЕМУ</div>
+        <h3>Цех шестерёнок</h3>
+        <p>Вход: <b>Железо</b> → Выход: <b>Завод шестерёнок</b></p>
+      </div>
 
-    <div class="belt" id="belt" style="top:70px"></div>
-    <div class="jam-label mono" id="jamLabel">⚠️ ЗАТОР! тапни, чтобы разгрузить</div>
+      <!-- Карточка 2: Цех болтов -->
+      <div class="fac-hub-card" data-fac="bolts" id="card-bolts">
+        <div class="fac-hub-visual vis-bolts">
+          <div class="fac-bolt-icon">🔩</div>
+          <div class="fac-spark-line"></div>
+        </div>
+        <div class="fac-hub-badge mono" id="badge-bolts">ОЖИДАЕТ СХЕМУ</div>
+        <h3>Цех болтов</h3>
+        <p>Вход: <b>Сталь</b> → Выход: <b>Завод болтов</b></p>
+      </div>
 
-    <!-- манипуляторы (позиции в js) -->
-    <div class="box" style="left:8%;bottom:20px;border-color:#88c0d0">📦 Ящик:<br>ШЕСТЕРЁНКИ</div>
-    <div class="box" style="left:42%;bottom:20px;border-color:#a3be8c">📦 Ящик:<br>БОЛТЫ</div>
-    <div class="box" style="right:8%;bottom:20px;border-color:var(--pink)">📦 Ящик:<br>СЕРДЕЧКИ</div>
-  </div>
+      <!-- Карточка 3: Генератор искр -->
+      <div class="fac-hub-card" data-fac="sparks" id="card-sparks">
+        <div class="fac-hub-visual vis-sparks">
+          <span class="fac-orb-you">💜</span>
+          <span class="fac-orb-link">⚡</span>
+          <span class="fac-orb-me">🩵</span>
+        </div>
+        <div class="fac-hub-badge mono" id="badge-sparks">ОЖИДАЕТ СХЕМУ</div>
+        <h3>Генератор искр</h3>
+        <p>Два входа: <b>Я</b> и <b>Ты</b> → Выход: <b>Завод искр</b></p>
+      </div>
 
-  <div class="factory-hud">
-    <div class="hud-box">⚙️ шестерёнки: <b id="cGear">0</b>/3</div>
-    <div class="hud-box">🔩 болты: <b id="cBolt">0</b>/3</div>
-    <div class="hud-box">❤️ сердечки: <b id="cHeart">0</b>/3</div>
-    <div class="hud-box">💥 заторов разгружено: <b id="cJam">0</b></div>
-  </div>
-  <div class="mc-msg" id="factoryMsg"></div>
+      <!-- Карточка 4: Центральный реактор колб любви -->
+      <div class="fac-hub-card fac-hub-center locked" data-fac="reactor" id="card-reactor">
+        <div class="fac-hub-visual vis-reactor">
+          <div class="fac-reactor-core">🧪💖</div>
+        </div>
+        <div class="fac-hub-badge mono" id="badge-reactor">ЗАБЛОКИРОВАНО (0/3 ЦЕХОВ)</div>
+        <h3>Реактор колб любви</h3>
+        <p>Объединяет <b>Шестерёнки</b>, <b>Болты</b> и <b>Искры</b> для синтеза <b>8 колб любви</b>.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Экран 2: Рабочая сетка 7x5 выбранного цеха -->
+  <section id="factoryEditorView" class="fac-editor-view" style="display:none">
+    <div class="fac-editor-top">
+      <div>
+        <h2 id="editorTitle" class="mono">Цех шестерёнок</h2>
+        <p id="editorDesc" class="fac-lead"></p>
+      </div>
+      <button class="btn cyan small" id="backToClusterBtn" type="button">← к карте заводов</button>
+    </div>
+
+    <div class="factory-hud">
+      <div class="hud-box" id="hudStatusBox">Статус: <b id="lineStatusText">ОСТАНОВЛЕН</b></div>
+      <div class="hud-box" id="hudFlaskBox" style="display:none">Колб любви: <b id="flaskCount">0</b> / <b>8</b></div>
+      <button class="btn cyan small" id="toggleRunBtn" type="button">▶ запустить цикл</button>
+      <button class="btn small" id="resetArrowsBtn" type="button">↺ сбросить стрелки</button>
+    </div>
+
+    <!-- Яркая плашка завершения постройки / синтеза -->
+    <div class="fac-complete-banner" id="completeBanner" style="display:none">
+      <div class="fac-banner-icon" id="bannerIcon">✨</div>
+      <div class="fac-banner-text" id="bannerText"></div>
+      <button class="btn small" id="bannerNextBtn" type="button">← вернуться к заводам</button>
+    </div>
+
+    <div class="fac-board-wrap">
+      <div class="fac-board" id="facBoard" role="grid" aria-label="Сетка цеха 7 на 5"></div>
+    </div>
+  </section>
 </div>
 
-<div class="easter" id="easter" title="">🧯</div>
+<div class="easter" id="easter" title="">⚙️</div>
 <script src="../js/main.js"></script>
-<script src="../js/factorio.js"></script>
+<script src="../js/factory.js"></script>
 </body>
 </html>

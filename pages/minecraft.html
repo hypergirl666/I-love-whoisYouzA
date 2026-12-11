@@ -13,16 +13,32 @@
     <a class="back-hub mono" href="../index.html">← назад в хаб</a>
   </div>
 
-  <p style="color:var(--dim)">Тапай по клеткам схемы — блоки встанут на место (пока серые). Когда всё соберёшь — дом <b style="color:var(--pink)">вспыхнет в полном цвете</b>.</p>
+  <p style="color:var(--dim)">Выбирай материал на нижней шкале и <b style="color:var(--cyan)">перетаскивай</b> его в нужную клетку (или тапни по слоту и по клетке с тем же номером).</p>
 
   <div class="mc-scene" id="mcScene">
     <div class="mc-hp">❤️❤️❤️❤️❤️❤️❤️❤️❤️❤️</div>
     <div class="mc-hunger">🍗🍗🍗🍗🍗🍗🍗🍗🍗🍗</div>
     <div class="mc-sun"></div>
+    <!-- Цветы на траве (слева) -->
+    <div class="mc-flower" style="bottom: 3%; left: 3%; background-image: url('/img/red_flower.png')"></div>
+    <div class="mc-flower" style="bottom: 12%; left: 10%; background-image: url('/img/yellow_flower.png')"></div>
+    <div class="mc-flower" style="bottom: 5%; left: 15%; background-image: url('/img/white_flower.png')"></div>
+    <div class="mc-flower" style="bottom: 16%; left: 22%; background-image: url('/img/blue_flower.png'); animation-delay: -1s;"></div>
+    <div class="mc-flower" style="bottom: 5%; left: 26%; background-image: url('/img/violet_flower.png'); animation-delay: -2s;"></div>
+    
+        <!-- Цветы на траве (справа) -->
+    <div class="mc-flower" style="bottom: 1%; right: 5%; background-image: url('/img/violet_flower.png')"></div>
+    <div class="mc-flower" style="bottom: 15%; right: 12%; background-image: url('/img/red_flower.png'); animation-delay: -1.5s;"></div>
+    <div class="mc-flower" style="bottom: 8%; right: 18%; background-image: url('/img/yellow_flower.png')"></div>
+    <div class="mc-flower" style="bottom: 11%; right: 2%; background-image: url('/img/white_flower.png'); animation-delay: -0.5s;"></div>
+    <div class="mc-flower" style="bottom: 10%; right: 25%; background-image: url('/img/blue_flower.png')"></div>
+    
     <div class="mc-cloud" style="top:36px;width:90px;animation-duration:22s"></div>
     <div class="mc-cloud" style="top:70px;width:60px;animation-duration:34s;animation-delay:-12s"></div>
     <div class="mc-grid" id="mcGrid"></div>
   </div>
+
+  <div class="mc-hotbar" id="mcHotbar" aria-label="Строительные материалы"></div>
 
   <p class="mc-msg" id="mcMsg"></p>
 </div>

@@ -31,26 +31,26 @@ const COLORS = {
 
 const TEXTURES = {
   cells: {
-    R: '/img/brick_block.png',
-    S: '/img/cobblestone.png',
-    W: '/img/wood_boards.png',
-    G: '/img/glass.png',
-    D: '/img/door.png',
-    H: '/img/heart.png',
-    C: '/img/cake.png',
-    B: '/img/white_wool.png',
-    O: '/img/red_wool.png'
+    R: '../img/brick_block.png',
+    S: '../img/cobblestone.png',
+    W: '../img/wood_boards.png',
+    G: '../img/glass.png',
+    D: '../img/door.png',
+    H: '../img/heart.png',
+    C: '../img/cake.png',
+    B: '../img/white_wool.png',
+    O: '../img/red_wool.png'
   },
   solids: {
-    R: '/img/brick_wall.png',      
-    S: '/img/cobblestone_wall.png',
-    W: '/img/wood_boards_wall.png',
-    G: '/img/glass_wall.png',
-    D: '/img/door.png',            
-    H: '/img/heart_wall.png',      // <--- НОВАЯ МОДЕЛЬ СЕРДЦА
-    C: '/img/cake_wall.png',
-    B: '/img/white_wool_wall.png',
-    O: '/img/red_wool_wall.png'
+    R: '../img/brick_wall.png',      
+    S: '../img/cobblestone_wall.png',
+    W: '../img/wood_boards_wall.png',
+    G: '../img/glass_wall.png',
+    D: '../img/door.png',            
+    H: '../img/heart_wall.png',
+    C: '../img/cake_wall.png',
+    B: '../img/white_wool_wall.png',
+    O: '../img/red_wool_wall.png'
   }
 };
 

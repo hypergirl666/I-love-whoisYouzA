@@ -10,9 +10,9 @@ const SCHEME = [
   'SWWWGGGGWWWS',
   'SWWWGGGGWWWS',
   'SWWWWWWWWWWS',
-  'SWWWWDDWWOOS',
-  'SHCWWDDWWBBS',
-  'SBBWWDDWWBBS',
+  'SWWWWDDWWBBS',
+  'SHCWWDDWWOOS',
+  'SBBWWDDWWOOS',
   'SSSSSSSSSSSS',
 ];
 
@@ -31,26 +31,26 @@ const COLORS = {
 
 const TEXTURES = {
   cells: {
-    R: '../img/brick_block.png',
-    S: '../img/cobblestone.png',
-    W: '../img/wood_boards.png',
-    G: '../img/glass.png',
-    D: '../img/door.png',
-    H: '../img/heart.png',
-    C: '../img/cake.png',
-    B: '../img/white_wool.png',
-    O: '../img/red_wool.png'
+    R: '../img/minecraft/brick_block.png',
+    S: '../img/minecraft/cobblestone.png',
+    W: '../img/minecraft/wood_boards.png',
+    G: '../img/minecraft/glass.png',
+    D: '../img/minecraft/door.png',
+    H: '../img/minecraft/heart.png',
+    C: '../img/minecraft/cake.png',
+    B: '../img/minecraft/white_wool.png',
+    O: '../img/minecraft/red_wool.png'
   },
   solids: {
-    R: '../img/brick_wall.png',      
-    S: '../img/cobblestone_wall.png',
-    W: '../img/wood_boards_wall.png',
-    G: '../img/glass_wall.png',
-    D: '../img/door.png',            
-    H: '../img/heart_wall.png',
-    C: '../img/cake_wall.png',
-    B: '../img/white_wool_wall.png',
-    O: '../img/red_wool_wall.png'
+    R: '../img/minecraft/brick_wall.png',      
+    S: '../img/minecraft/cobblestone_wall.png',
+    W: '../img/minecraft/wood_boards_wall.png',
+    G: '../img/minecraft/glass_wall.png',
+    D: '../img/minecraft/door.png',            
+    H: '../img/minecraft/heart_wall.png',
+    C: '../img/minecraft/cake_wall.png',
+    B: '../img/minecraft/white_wool_wall.png',
+    O: '../img/minecraft/red_wool_wall.png'
   }
 };
 
@@ -59,7 +59,7 @@ const EGG_TEXTS = {
   C: '🎂 Торт! Празднуем полгода. В майнкрафте торт — это серьёзно.',
   B: '🛏️ Кровать. Спавнпоинт установлен: рядом с тобой.',
 };
-const EASTER_FACT = 'Мемный факт: в нашем мире криперы не взрываются — они просто подходят, обнимаются и уходят. Мир на мирной сложности.';
+const EASTER_FACT = 'Мемный факт: кровать поставлена. Спавнпоинт — рядом с тобой. Возрождаться буду только там.';
 
 const grid = document.getElementById('mcGrid');
 const hotbar = document.getElementById('mcHotbar');

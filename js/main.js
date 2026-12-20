@@ -13,12 +13,12 @@ const START_DATE = new Date('2026-07-03T00:00:00');
 // short — краткое описание для сектора колеса
 // caption — полное описание для окна воспоминания
 const MEMORIES = [
-  { img: '', emoji: '🌙', short: 'Ночь до 6 утра', caption: 'Первая ночь, когда мы не заметили, как проговорили до 6 утра.' },
-  { img: '', emoji: '🎮', short: 'Первая катка', caption: 'Ты впервые кинула мне «го катку», а я притворился, что не волнуюсь.' },
-  { img: '', emoji: '😹', short: 'Мем в 3 ночи', caption: 'Тот мем в 3 ночи, после которого я понял: это мой человек.' },
-  { img: '', emoji: '📱', short: 'Три спокойной ночи', caption: 'Скрин, где ты написала «спокойной ночи» трижды, потому что не хотела отпускать.' },
-  { img: '', emoji: '🎧', short: 'Войс на 47 минут', caption: 'Войс на 47 минут. 45 из них — смех.' },
-  { img: '', emoji: '☕', short: 'Забота в избранном', caption: '«а ты съел сегодня?» — первое проявление заботы, которое я сохранил в избранном.' },
+  { img: '../img/roulet/fox.png', emoji: '🦊', short: 'Прозвище', caption: 'Впервые ты назвал меня "лисичка" после кисы и это закрепилось :р' },
+  { img: '../img/roulet/China.png', emoji: '💃', short: 'Китай', caption: 'Уже много грезим о поездке в Китай, это напоминание на будущее, что всё получится!' },
+  { img: '../img/roulet/call.png', emoji: '📱', short: 'Звонок', caption: 'Однажды я позвонила тебе пока ехала с учебы и это было мило) теперь ты хочешь чтобы я звонила тебе даже когда иду писять' },
+  { img: '../img/roulet/sleep.png', emoji: '🌙', short: 'Заснутие', caption: 'Фан-факт: мой голос работает как снотворное на тебя, а твой для меня — как будильник' },
+  { img: '../img/roulet/games.png', emoji: '🎮', short: 'Непройдёныши', caption: 'Мы очень любим забрасывать игры на пол пути... когда-то мы их закончим, обязательно...' },
+  { img: '../img/roulet/meow.png', emoji: '😻', short: 'Мяу', caption: 'я внедрила привычку мяукать в твою жизнь >:З (и сама теперь мяукаю даже не с тобой...)' },
 ];
 
 // === ДОСТИЖЕНИЯ ===
@@ -209,7 +209,7 @@ function buildWheelSvg(seenSet){
               text-anchor="middle" dominant-baseline="middle"
               transform="rotate(${(midDeg + 90).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)})"
               fill="${opened ? '#f0f6fc' : '#7d8590'}"
-              font-family="var(--mono)" font-size="${opened ? '10' : '14'}">${escapeSvgText(label)}</text>
+              font-family="var(--mono)" font-size="${opened ? '14' : '14'}">${escapeSvgText(label)}</text>
       </g>`;
   }
 
@@ -252,15 +252,14 @@ function openMemoryDetail(idx){
 }
 
 function renderSnowflakes(container){
-  const flakes = ['❄', '✦', '·', '💋'];
-  for (let i = 0; i < 24; i++){
+  const flakes = ['❄', '✦', '·', '❅'];
+  for (let i = 0; i < 28; i++){
     const s = document.createElement('span');
     s.className = 'roulette-flake';
-    const isKiss = i % 6 === 2;
-    s.textContent = isKiss ? '💋' : flakes[i % 3];
+    s.textContent = flakes[i % flakes.length];
     s.style.left = (Math.random() * 100) + '%';
-    s.style.fontSize = isKiss ? (0.95 + Math.random() * 0.45) + 'rem' : (0.7 + Math.random() * 0.7) + 'rem';
-    s.style.opacity = isKiss ? '0.32' : (0.18 + Math.random() * 0.35).toFixed(2);
+    s.style.fontSize = (0.7 + Math.random() * 0.75) + 'rem';
+    s.style.opacity = (0.2 + Math.random() * 0.42).toFixed(2);
     s.style.animationDuration = (7 + Math.random() * 8) + 's';
     s.style.animationDelay = (-Math.random() * 10) + 's';
     container.appendChild(s);
@@ -317,13 +316,18 @@ function renderRouletteScreen(){
     <div class="roulette-note mono">поцелуйчики на удачу 💋</div>
 
     <div class="roulette-layout">
-      <aside class="side-panel mono">
-        <div class="side-panel-title">🎲 Счётчик удачи</div>
+      <aside class="side-panel ticket mono">
+        <div class="ticket-head">
+          <span class="ticket-serial">№ 0001</span>
+          <span class="ticket-title">🎲 Счётчик удачи</span>
+        </div>
+        <div class="ticket-perf" aria-hidden="true"></div>
         <div class="luck-stat"><span>серия спинов:</span><b id="spinStreakVal">${spinStreak}</b></div>
-        <div class="luck-stat"><span>шанс поцелуя:</span><b id="kissChanceVal">${luckBoost ? '99%' : '68%'}</b></div>
+        <div class="luck-stat"><span>шанс поцелуя:</span><b id="kissChanceVal">${luckBoost ? '99%' : '67%'}</b></div>
         <button class="btn cyan small" id="boostLuckBtn" type="button" style="width:100%;margin-top:10px">
           ${luckBoost ? '✨ буст активен' : '💋 зарядить поцелуй'}
         </button>
+        <div class="ticket-foot mono">valid all night · <span>kiss</span></div>
       </aside>
 
       <div class="roulette-center">
@@ -344,17 +348,27 @@ function renderRouletteScreen(){
         </div>
       </div>
 
-      <aside class="side-panel mono">
-        <div class="side-panel-title">🃏 Последние дропы</div>
+      <aside class="side-panel ticket ticket-cyan mono">
+        <div class="ticket-head">
+          <span class="ticket-serial">№ 0002</span>
+          <span class="ticket-title">🃏 Последние дропы</span>
+        </div>
+        <div class="ticket-perf" aria-hidden="true"></div>
         <div class="recent-drops-list" id="recentDropsList">
           ${renderRecentDropsHtml()}
         </div>
+        <div class="ticket-foot mono">lucky drops · <span>recent</span></div>
       </aside>
     </div>
 
-    <section class="mini-slot-box mono">
+    <section class="mini-slot-box ticket ticket-pink mono">
+      <div class="ticket-head">
+        <span class="ticket-serial">№ 0003</span>
+        <span class="ticket-title">🍒 Мини-слот удачи</span>
+      </div>
+      <div class="ticket-perf" aria-hidden="true"></div>
       <div class="mini-slot-header">
-        <span>🍒 Мини-слот удачи</span>
+        <span></span>
         <button class="btn cyan small" id="pullSlotBtn" type="button">дёрнуть рычаг</button>
       </div>
       <div class="mini-slot-reels">
@@ -363,6 +377,7 @@ function renderRouletteScreen(){
         <div class="slot-reel" id="slotR3">🎰</div>
       </div>
       <div class="mini-slot-result" id="slotResult">нажми «дёрнуть рычаг» — посмотрим, что принесёт удача</div>
+      <div class="ticket-foot mono">scratch & win · <span>slot</span></div>
     </section>
   `;
 
@@ -520,9 +535,13 @@ function initHub(){
   document.querySelectorAll('.zone-card').forEach(card => {
     const zone = card.dataset.zone;
     const st = card.querySelector('[data-status]');
-    const done = d[zone] || z[zone];
+    const isViewOnly = zone === 'stats' || zone === 'warframe';
+    const done = zone === 'finale'
+      ? isFinaleOpen()
+      : (isViewOnly ? Boolean(z[zone]) : Boolean(d[zone]));
+
     if (done){ st.textContent = 'пройдено ✓'; st.className = 'zone-status done'; }
-    else if (zone === 'finale' && !isFinaleOpen()){
+    else if (zone === 'finale'){
       st.textContent = '🔒 locked'; card.classList.add('locked');
       card.addEventListener('click', e => {
         e.preventDefault();
@@ -553,4 +572,52 @@ function openMemoryZone(){
   renderRouletteScreen();
 }
 
+/* ---------- глобальный снегопад на всех страницах ---------- */
+function renderGlobalSnow(){
+  if (document.getElementById('globalSnow')) return;
+  const box = document.createElement('div');
+  box.className = 'global-snow';
+  box.id = 'globalSnow';
+  box.setAttribute('aria-hidden', 'true');
+  const flakes = ['❄', '✦', '·', '❅'];
+  for (let i = 0; i < 22; i++){
+    const s = document.createElement('span');
+    s.className = 'global-flake';
+    s.textContent = flakes[i % flakes.length];
+    s.style.left = (Math.random() * 100) + '%';
+    s.style.fontSize = (0.7 + Math.random() * 0.75) + 'rem';
+    s.style.opacity = (0.2 + Math.random() * 0.42).toFixed(2);
+    s.style.animationDuration = (7 + Math.random() * 8) + 's';
+    s.style.animationDelay = (-Math.random() * 10) + 's';
+    box.appendChild(s);
+  }
+  document.body.appendChild(box);
+}
+
+/* ---------- SVG-иконки зон (для заголовков страниц) ---------- */
+const ZONE_ICONS = {
+  stats: `<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>`,
+  warframe: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-20 12 12)"/><circle cx="20" cy="7" r="1.2" fill="currentColor" stroke="none"/></svg>`,
+  factory: `<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>`,
+  bugfix: `<svg viewBox="0 0 24 24"><path d="M8 8a4 4 0 0 1 8 0v6a4 4 0 0 1-8 0V8z"/><path d="M4 10h4M16 10h4M4 14h4M16 14h4M6 6l2 2M18 6l-2 2M6 18l2-2M18 18l-2-2"/></svg>`,
+  minecraft: `<svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M4 7.5l8 4.5 8-4.5M12 12v9"/></svg>`,
+  finale: `<svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="1.5"/><path d="M3 7l9 6 9-6"/><path d="M12 13.2l-1.6-1.6a1.3 1.3 0 0 1 1.6-2 1.3 1.3 0 0 1 1.6 2L12 13.2z" fill="currentColor" stroke="none"/></svg>`,
+};
+
+function applyZoneHeaderIcons(){
+  document.querySelectorAll('.zone-header h1[data-zone-icon]').forEach(h1 => {
+    const key = h1.dataset.zoneIcon;
+    const svg = ZONE_ICONS[key];
+    if (!svg) return;
+    // убираем эмодзи в начале (если есть) — оставляем только текст
+    h1.textContent = h1.textContent.replace(/^[\s\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]+/u, '').trim();
+    const span = document.createElement('span');
+    span.className = 'zone-icon';
+    span.innerHTML = svg;
+    h1.prepend(span);
+  });
+}
+
 initHub();
+renderGlobalSnow();
+applyZoneHeaderIcons();

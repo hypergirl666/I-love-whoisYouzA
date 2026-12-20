@@ -1,7 +1,6 @@
 if (typeof markZoneVisited === 'function') markZoneVisited('factory');
-if (typeof unlockAch === 'function') unlockAch('zone_factory');
 
-const EASTER_FACT = 'Мемный факт: в Factorio всегда кажется, что «ещё один манипулятор» всё исправит — и так до утра.';
+const EASTER_FACT = 'Мемный факт: если долго смотреть на конвейер, он начинает смотреть на тебя. И крутиться.';
 
 const COLS = 7;
 const ROWS = 5;
@@ -13,10 +12,8 @@ const FACTORIES = {
     title: '⚙️ Цех шестерёнок',
     desc: 'Подай железо в хавод шестерёнок. Поворачивай прямые и угловые конвейеры и нажми «запустить цикл».',
     doneBanner: '⚙️ Завод по шестерням построен! Линия проверена и готова к объединению.',
-    inputs: [
-      { id: 'iron', r: 1, c: 0, icon: '🪨', label: 'ЖЕЛЕЗО' },
-    ],
-    output: { r: 3, c: 6, icon: '⚙️', label: 'ШЕСТЕРНИ' },
+    inputs: [{ id: 'iron', r: 1, c: 0, icon: 'iron', label: 'ЖЕЛЕЗО' }],
+    output: { r: 3, c: 6, icon: 'gear', label: 'ШЕСТЕРНИ' },
     isReactor: false,
   },
   bolts: {
@@ -24,10 +21,8 @@ const FACTORIES = {
     title: '🔩 Цех болтов',
     desc: 'Подай сталь в завод болтов. Соедини путь конвейерами и запусти цикл.',
     doneBanner: '🔩 Завод по болтам построен! Детали штампуются без единого сбоя.',
-    inputs: [
-      { id: 'steel', r: 4, c: 0, icon: '🧱', label: 'СТАЛЬ' },
-    ],
-    output: { r: 0, c: 6, icon: '🔩', label: 'БОЛТЫ' },
+    inputs: [{ id: 'steel', r: 4, c: 0, icon: 'steel', label: 'СТАЛЬ' }],
+    output: { r: 0, c: 6, icon: 'bolt', label: 'БОЛТЫ' },
     isReactor: false,
   },
   sparks: {
@@ -36,10 +31,10 @@ const FACTORIES = {
     desc: 'Соедини два потока — Я и Ты — в заводе искр, чтобы зажечь общую искру.',
     doneBanner: '💖 Завод искр построен! Два потока успешно встретились в одной точке.',
     inputs: [
-      { id: 'me', r: 0, c: 0, icon: '🩵', label: 'Я' },
-      { id: 'you', r: 4, c: 0, icon: '💜', label: 'ТЫ' },
+      { id: 'me', r: 0, c: 0, icon: 'me', label: 'Я' },
+      { id: 'you', r: 4, c: 0, icon: 'you', label: 'ТЫ' },
     ],
-    output: { r: 2, c: 6, icon: '💖', label: 'ИСКРЫ' },
+    output: { r: 2, c: 6, icon: 'spark', label: 'ИСКРЫ' },
     isReactor: false,
   },
   reactor: {
@@ -48,13 +43,157 @@ const FACTORIES = {
     desc: 'Проведи потоки от трёх готовых заводов в реактор колб любви и синтезируй 8 колб любви.',
     doneBanner: 'Поздравляю! Создание колб любви завершено, ты смело можешь отправлять их на исследование своей кисе!',
     inputs: [
-      { id: 'gear', r: 0, c: 0, icon: '⚙️', label: 'ЦЕХ-⚙️' },
-      { id: 'bolt', r: 2, c: 0, icon: '🔩', label: 'ЦЕХ-🔩' },
-      { id: 'heart', r: 4, c: 0, icon: '💖', label: 'ЦЕХ-💖' },
+      { id: 'gear', r: 0, c: 0, icon: 'gear', label: 'ЦЕХ-⚙️' },
+      { id: 'bolt', r: 2, c: 0, icon: 'bolt', label: 'ЦЕХ-🔩' },
+      { id: 'heart', r: 4, c: 0, icon: 'you', label: 'ЦЕХ-💖' },
     ],
-    output: { r: 2, c: 6, icon: '🧪', label: 'РЕАКТОР' },
+    output: { r: 2, c: 6, icon: 'flask', label: 'РЕАКТОР' },
     isReactor: true,
   },
+};
+
+/* ---------- SVG-иконки для клеток завода ---------- */
+const FAC_ICONS = {
+  iron: `<svg viewBox="0 0 48 48" class="fac-ic" aria-hidden="true">
+    <defs>
+      <linearGradient id="icIron" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#f2f7fa"/>
+        <stop offset=".5" stop-color="#9fb0ba"/>
+        <stop offset="1" stop-color="#3a444c"/>
+      </linearGradient>
+    </defs>
+    <g transform="rotate(-10 24 24)">
+      <rect x="6" y="18" width="36" height="14" rx="2" fill="url(#icIron)" stroke="#e6f2f7" stroke-width="1.4"/>
+      <rect x="10" y="12" width="36" height="14" rx="2" fill="url(#icIron)" stroke="#e6f2f7" stroke-width="1.2" opacity=".85"/>
+      <line x1="10" y1="22" x2="42" y2="22" stroke="rgba(0,0,0,.35)" stroke-width="1"/>
+    </g>
+  </svg>`,
+
+  steel: `<svg viewBox="0 0 48 48" class="fac-ic" aria-hidden="true">
+    <defs>
+      <linearGradient id="icSteel" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#f5f9fb"/>
+        <stop offset=".45" stop-color="#b7c6cf"/>
+        <stop offset="1" stop-color="#4a565e"/>
+      </linearGradient>
+      <linearGradient id="icSteelDark" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#8b9aa4"/>
+        <stop offset="1" stop-color="#2b3339"/>
+      </linearGradient>
+    </defs>
+    <g transform="rotate(-14 24 24)">
+      <rect x="6" y="14" width="36" height="9" rx="2" fill="url(#icSteel)" stroke="#e6f2f7" stroke-width="1.2"/>
+      <rect x="8" y="24" width="36" height="9" rx="2" fill="url(#icSteelDark)" stroke="#c9d6dd" stroke-width="1"/>
+      <rect x="4" y="34" width="36" height="9" rx="2" fill="url(#icSteel)" stroke="#e6f2f7" stroke-width="1.2"/>
+    </g>
+  </svg>`,
+
+  gear: `<svg viewBox="0 0 48 48" class="fac-ic" aria-hidden="true">
+    <defs>
+      <linearGradient id="icGear" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#f2f7fa"/>
+        <stop offset=".5" stop-color="#9fb0ba"/>
+        <stop offset="1" stop-color="#3a444c"/>
+      </linearGradient>
+      <radialGradient id="icGearHole" cx="50%" cy="45%" r="50%">
+        <stop offset="0" stop-color="#1b2228"/>
+        <stop offset="1" stop-color="#05080a"/>
+      </radialGradient>
+    </defs>
+    <g transform="translate(24 24)">
+      <g fill="url(#icGear)" stroke="#e6f2f7" stroke-width="1.1">
+        <rect x="-3.5" y="-21" width="7" height="8" rx="1.2" transform="rotate(0)"/>
+        <rect x="-3.5" y="-21" width="7" height="8" rx="1.2" transform="rotate(45)"/>
+        <rect x="-3.5" y="-21" width="7" height="8" rx="1.2" transform="rotate(90)"/>
+        <rect x="-3.5" y="-21" width="7" height="8" rx="1.2" transform="rotate(135)"/>
+        <rect x="-3.5" y="-21" width="7" height="8" rx="1.2" transform="rotate(180)"/>
+        <rect x="-3.5" y="-21" width="7" height="8" rx="1.2" transform="rotate(225)"/>
+        <rect x="-3.5" y="-21" width="7" height="8" rx="1.2" transform="rotate(270)"/>
+        <rect x="-3.5" y="-21" width="7" height="8" rx="1.2" transform="rotate(315)"/>
+      </g>
+      <circle r="15" fill="url(#icGear)" stroke="#e6f2f7" stroke-width="1.3"/>
+      <circle r="8" fill="url(#icGearHole)"/>
+      <circle r="3.5" fill="#c9d6dd" opacity=".85"/>
+    </g>
+  </svg>`,
+
+  bolt: `<svg viewBox="0 0 48 48" class="fac-ic" aria-hidden="true">
+    <defs>
+      <linearGradient id="icBolt" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0" stop-color="#f5f9fb"/>
+        <stop offset=".45" stop-color="#b7c6cf"/>
+        <stop offset="1" stop-color="#4a565e"/>
+      </linearGradient>
+    </defs>
+    <g transform="rotate(25 24 24)">
+      <rect x="10" y="10" width="28" height="10" rx="2" fill="url(#icBolt)" stroke="#e6f2f7" stroke-width="1.2"/>
+      <rect x="18" y="20" width="12" height="20" rx="2" fill="url(#icBolt)" stroke="#e6f2f7" stroke-width="1.2"/>
+      <line x1="18" y1="26" x2="30" y2="26" stroke="#4a565e" stroke-width="1.2"/>
+      <line x1="18" y1="32" x2="30" y2="32" stroke="#4a565e" stroke-width="1.2"/>
+    </g>
+  </svg>`,
+
+  me: `<svg viewBox="0 0 48 48" class="fac-ic" aria-hidden="true">
+    <defs>
+      <radialGradient id="icMe" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#b3d6ff"/>
+        <stop offset=".45" stop-color="#2c7be5"/>
+        <stop offset="1" stop-color="#0b2a6b"/>
+      </radialGradient>
+    </defs>
+    <circle cx="24" cy="24" r="16" fill="url(#icMe)"/>
+    <circle cx="24" cy="24" r="5" fill="#d6e8ff" opacity=".9"/>
+  </svg>`,
+
+  you: `<svg viewBox="0 0 48 48" class="fac-ic" aria-hidden="true">
+    <defs>
+      <radialGradient id="icYou" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#ff9aa9"/>
+        <stop offset=".45" stop-color="#ff1e42"/>
+        <stop offset="1" stop-color="#7a081d"/>
+      </radialGradient>
+    </defs>
+    <circle cx="24" cy="24" r="16" fill="url(#icYou)"/>
+    <circle cx="24" cy="24" r="5" fill="#ffd6de" opacity=".9"/>
+  </svg>`,
+
+  spark: `<svg viewBox="0 0 48 48" class="fac-ic" aria-hidden="true">
+    <defs>
+      <radialGradient id="icSpark" cx="50%" cy="50%" r="50%">
+        <stop offset="0" stop-color="#ffffff"/>
+        <stop offset=".35" stop-color="#e0b3ff"/>
+        <stop offset=".7" stop-color="#9b4dff"/>
+        <stop offset="1" stop-color="#4b1e8a"/>
+      </radialGradient>
+    </defs>
+    <circle cx="24" cy="24" r="14" fill="url(#icSpark)"/>
+    <g fill="#ffffff" opacity=".9">
+      <path d="M24 6 L26 20 L24 22 L22 20 Z"/>
+      <path d="M24 42 L26 28 L24 26 L22 28 Z"/>
+      <path d="M6 24 L20 22 L22 24 L20 26 Z"/>
+      <path d="M42 24 L28 22 L26 24 L28 26 Z"/>
+    </g>
+  </svg>`,
+
+  flask: `<svg viewBox="0 0 48 48" class="fac-ic" aria-hidden="true">
+    <defs>
+      <linearGradient id="icFlaskGlass" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#e9f6ff" stop-opacity=".85"/>
+        <stop offset="1" stop-color="#8fc7ff" stop-opacity=".35"/>
+      </linearGradient>
+      <radialGradient id="icFlaskLiquid" cx="45%" cy="35%" r="65%">
+        <stop offset="0" stop-color="#ff7a95"/>
+        <stop offset=".55" stop-color="#ff1e42"/>
+        <stop offset="1" stop-color="#8a0a1e"/>
+      </radialGradient>
+    </defs>
+    <rect x="20" y="6" width="8" height="6" rx="2" fill="#cfd8dd"/>
+    <path d="M20 12 L28 12 L32 30 Q34 40 24 44 Q14 40 16 30 Z"
+          fill="url(#icFlaskGlass)" stroke="#cfe9ff" stroke-width="1.4"/>
+    <path d="M18 30 Q20 38 24 42 Q28 38 30 30 Z" fill="url(#icFlaskLiquid)"/>
+    <circle cx="23" cy="36" r="1.4" fill="#ffd6de" opacity=".9"/>
+    <circle cx="26" cy="33" r="1" fill="#ffd6de" opacity=".8"/>
+  </svg>`,
 };
 
 function getMoveVector(shape, rotDeg){
@@ -302,11 +441,13 @@ function buildBoard(fac){
 
       if (inp){
         cell.classList.add('is-source');
-        cell.innerHTML = `<span class="fac-cell-badge mono">${inp.label}</span><span class="fac-cell-icon">${inp.icon}</span>`;
+        const icon = FAC_ICONS[inp.icon] || inp.icon;
+        cell.innerHTML = `<span class="fac-cell-badge mono">${inp.label}</span><span class="fac-cell-icon">${icon}</span>`;
       } else if (isOut){
         cell.classList.add('is-assembler');
         if (fac.isReactor) cell.classList.add('is-main-reactor');
-        cell.innerHTML = `<span class="fac-cell-badge mono">${fac.output.label}</span><span class="fac-cell-icon">${fac.output.icon}</span>`;
+        const icon = FAC_ICONS[fac.output.icon] || fac.output.icon;
+        cell.innerHTML = `<span class="fac-cell-badge mono">${fac.output.label}</span><span class="fac-cell-icon">${icon}</span>`;
       } else {
         const cfg = beltCells[k] || { shape: 'straight', rot: 0 };
         cell.classList.add('is-belt');
@@ -352,7 +493,8 @@ function renderItemsAndBelts(fac){
     here.forEach(it => {
       const chip = document.createElement('div');
       chip.className = 'fac-moving-item';
-      chip.textContent = it.icon;
+      const icon = FAC_ICONS[it.icon] || it.icon;
+      chip.innerHTML = icon;
       cell.appendChild(chip);
     });
   });
@@ -433,7 +575,6 @@ function stepSimulation(){
   if (allPathsConnected){
     if (!fac.isReactor){
       completedFactories[fac.id] = true;
-      if (typeof completeZone === 'function') completeZone('factory');
       renderItemsAndBelts(fac);
       stopLoop();
       showCompleteBanner(fac);
@@ -453,7 +594,10 @@ function stepSimulation(){
         showCompleteBanner(fac);
         spawnConfettiBurst();
         if (typeof playClick === 'function') playClick(1240);
-        if (typeof unlockAch === 'function') unlockAch('factory_master');
+        if (typeof unlockAch === 'function'){
+          unlockAch('factory_master');
+          unlockAch('zone_factory');
+        }
         if (typeof completeZone === 'function') completeZone('factory');
         return;
       }

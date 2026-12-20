@@ -26,3 +26,44 @@
 ## Прогресс
 Достижения и пройденные зоны хранятся в `localStorage` браузера.
 Сброс: DevTools → Application → Local Storage → очистить.
+
+## Структура
+love-site/
+├── audio/
+│   ├── 1-stage/
+│   └── ...
+├── css/
+│   └── style.css
+├── img/
+│   ├── avatars/
+│   ├── factory/
+│   ├── icons/
+│   ├── minecraft/
+│   ├── symbols/
+│   └── warframe/
+│       ├── 1-stage/
+│       ├── 2-stage/
+│       ├── 3-stage/
+│       ├── 4-stage/
+│       ├── 5-stage/
+│       └── 6-stage/
+├── js/
+│   ├── bugfix.js
+│   ├── factory.js
+│   ├── finale.js
+│   ├── main.js
+│   ├── minecraft.js
+│   ├── stats.js
+│   └── warframe.js
+├── pages/
+│   ├── bugfix.html
+│   ├── factory.html
+│   ├── finale.html
+│   ├── minecraft.html
+│   ├── stats.html
+│   └── warframe.html
+├── video/
+│   ├── 4-stage/
+│   └── ...
+├── index.html
+└── README.md

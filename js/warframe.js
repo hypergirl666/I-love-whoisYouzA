@@ -246,6 +246,7 @@ function renderWall(){
       d.className =
         'polaroid wf-grid-card' +
         (hasVideo ? ' wf-video-card' : '') +
+        (curStage === 'music' ? ' wf-square-photo' : '') +
         (!p.revealed ? ' hidden-shot' : '');
       
       const tilts = ['-2deg', '1.2deg', '-1.4deg'];
@@ -254,7 +255,7 @@ function renderWall(){
       const pic = hasVideo
         ? `<video class="wf-card-video" src="${p.video}" playsinline preload="metadata"></video>`
         : (p.img
-            ? `<img src="${p.img}" style="width:100%;height:230px;object-fit:cover;display:block;border-radius:2px">`
+            ? `<div class="ph"><img src="${p.img}" style="width:100%;height:100%;object-fit:cover;display:block;border-radius:2px"></div>`
             : `<div class="ph">${p.emoji}</div>`);
 
       const volIcon = wfVolume === 0 ? '🔇' : wfVolume < 0.5 ? '🔉' : '🔊';
@@ -308,6 +309,34 @@ function renderWall(){
           videoEl.addEventListener('ended', syncVideoUi);
         }
 
+        const barEl = d.querySelector('.wf-inline-bar');
+        if (barEl && videoEl){
+          const seekVideo = (ev) => {
+            const rect = barEl.getBoundingClientRect();
+            const x = (ev.touches ? ev.touches[0].clientX : ev.clientX) - rect.left;
+            const pct = Math.min(1, Math.max(0, x / rect.width));
+            if (Number.isFinite(videoEl.duration) && videoEl.duration > 0){
+              videoEl.currentTime = pct * videoEl.duration;
+              syncVideoUi();
+            }
+          };
+          barEl.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            seekVideo(ev);
+          });
+          barEl.addEventListener('pointerdown', (ev) => {
+            ev.stopPropagation();
+            seekVideo(ev);
+            const onMove = (e2) => seekVideo(e2);
+            const onUp = () => {
+              window.removeEventListener('pointermove', onMove);
+              window.removeEventListener('pointerup', onUp);
+            };
+            window.addEventListener('pointermove', onMove);
+            window.addEventListener('pointerup', onUp);
+          });
+        }
+
         if (playBtn && videoEl){
           playBtn.onclick = (ev) => {
             ev.stopPropagation();
@@ -341,6 +370,36 @@ function renderWall(){
         const playBtn = d.querySelector('.wf-inline-play');
         const playerBox = d.querySelector('.wf-inline-player');
         const volSlider = d.querySelector('.wf-inline-vol-slider');
+        const barEl = d.querySelector('.wf-inline-bar');
+
+        if (barEl){
+          const seekAudio = (ev) => {
+            if (activeAudioSrc !== p.audio) return;
+            const rect = barEl.getBoundingClientRect();
+            const x = (ev.touches ? ev.touches[0].clientX : ev.clientX) - rect.left;
+            const pct = Math.min(1, Math.max(0, x / rect.width));
+            if (Number.isFinite(wfAudio.duration) && wfAudio.duration > 0){
+              wfAudio.currentTime = pct * wfAudio.duration;
+              syncAudioUi();
+            }
+          };
+          barEl.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            seekAudio(ev);
+          });
+          barEl.addEventListener('pointerdown', (ev) => {
+            ev.stopPropagation();
+            if (activeAudioSrc !== p.audio) return;
+            seekAudio(ev);
+            const onMove = (e2) => seekAudio(e2);
+            const onUp = () => {
+              window.removeEventListener('pointermove', onMove);
+              window.removeEventListener('pointerup', onUp);
+            };
+            window.addEventListener('pointermove', onMove);
+            window.addEventListener('pointerup', onUp);
+          });
+        }
 
         if (playBtn){
           playBtn.onclick = (ev) => {

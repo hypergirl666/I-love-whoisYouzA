@@ -198,17 +198,31 @@ const FAC_ICONS = {
 
 function getMoveVector(shape, rotDeg){
   const deg = ((rotDeg % 360) + 360) % 360;
+
   if (shape === 'straight'){
-    if (deg === 0) return { dx: -1, dy: 0 };   // влево
-    if (deg === 90) return { dx: 0, dy: -1 };  // вверх
-    if (deg === 180) return { dx: 1, dy: 0 };  // вправо
-    return { dx: 0, dy: 1 };                   // вниз
+    if (deg === 0)   return { dx: -1, dy: 0 };  // влево
+    if (deg === 90)  return { dx: 0,  dy: -1 }; // вверх
+    if (deg === 180) return { dx: 1,  dy: 0 };  // вправо
+    return { dx: 0, dy: 1 };                    // вниз
   }
-  // Угловой конвейер: при 0° вход снизу -> выход влево
-  if (deg === 0) return { dx: -1, dy: 0 };   // вход снизу -> выход влево
-  if (deg === 90) return { dx: 0, dy: -1 };  // вход слева -> выход вверх
-  if (deg === 180) return { dx: 1, dy: 0 };  // вход сверху -> выход вправо
-  return { dx: 0, dy: 1 };                   // вход справа -> выход вниз
+
+  if (shape === 'corner'){
+    // 0°: вход снизу -> выход влево
+    if (deg === 0)   return { dx: -1, dy: 0 };
+    if (deg === 90)  return { dx: 0,  dy: -1 };
+    if (deg === 180) return { dx: 1,  dy: 0 };
+    return { dx: 0, dy: 1 };
+  }
+
+  if (shape === 'corner-rev'){
+    // зеркальный: 0° вход снизу -> выход вправо
+    if (deg === 0)   return { dx: 1,  dy: 0 };
+    if (deg === 90)  return { dx: 0,  dy: 1 };
+    if (deg === 180) return { dx: -1, dy: 0 };
+    return { dx: 0, dy: -1 };
+  }
+
+  return { dx: 0, dy: 0 };
 }
 
 const completedFactories = {
@@ -264,34 +278,73 @@ function getDefaultBelts(fac){
 
       // По умолчанию везде прямые конвейеры, с перемешанными углами поворота
       let shape = 'straight';
-      const rot = ((r * 90 + c * 180) % 360);
+      let rot = ((r * 90 + c * 180) % 360);
 
       // Точечно ставим угловые только там, где нужно повернуть линию
       if (fac.id === 'gears'){
         // Вход (1,0) -> (1,3) поворот вниз -> (3,3) поворот вправо -> выход (3,6)
-        if ((r === 1 && c === 3) || (r === 3 && c === 3)) shape = 'corner';
-      } else if (fac.id === 'bolts'){
-        // Вход (4,0) -> (4,3) поворот вверх -> (0,3) поворот вправо -> выход (0,6)
-        if ((r === 4 && c === 3) || (r === 0 && c === 3)) shape = 'corner';
+        if (r === 1 && c === 2) shape = 'corner';
+        if (r === 0 && c === 2) shape = 'corner-rev';
+        if (r === 0 && c === 3) shape = 'corner-rev';
+        if (r === 4 && c === 3) shape = 'corner';
+        if (r === 4 && c === 5) shape = 'corner';
+        if (r === 3 && c === 5) shape = 'corner-rev';
+        } else if (fac.id === 'bolts'){
+          // Вход (4,0) -> (4,3) поворот вверх -> (0,3) поворот вправо -> выход (0,6)
+          // точечные правки по запросу:
+          if (r === 4 && c === 3) shape = 'corner';
+          // 4 ряд, 3 строка — обычный
+          if (r === 2 && c === 3) shape = 'corner';
+          // 3 ряд, 3 строка — зеркальный
+          if (r === 2 && c === 2) shape = 'corner-rev';
+          // 3 ряд, 1 строка — зеркальный
+          if (r === 0 && c === 2) shape = 'corner-rev';
+          // 4 ряд, 1 строка — прямой
+          if (r === 0 && c === 3) shape = 'straight';
+          // 5 ряд, 1 строка — зеркальный
+          if (r === 0 && c === 4) shape = 'corner-rev';
+          // 5 ряд, 2 строка — обычный
+          if (r === 1 && c === 4) shape = 'corner';
+          // 7 столбец, 2 строка — обычный (если ты имела в виду 7-й столбец)
+          if (r === 1 && c === 6) shape = 'corner';
       } else if (fac.id === 'sparks'){
         // Верхний поток Я (0,0) -> (0,3) вниз -> (2,3) вправо -> (2,6)
         // Нижний поток ТЫ (4,0) -> (4,4) вверх -> (2,4) вправо -> (2,6)
-        if (
-          (r === 0 && c === 3) || (r === 2 && c === 3) ||
-          (r === 4 && c === 4) || (r === 2 && c === 4)
-        ){
-          shape = 'corner';
-        }
+        // Точнечные правки для "Ты"
+        if (r === 4 && c === 3) shape = 'corner';
+        if (r === 3 && c === 3) shape = 'corner-rev';
+        if (r === 3 && c === 4) shape = 'corner-rev';
+        if (r === 4 && c === 4) shape = 'corner';
+        if (r === 4 && c === 5) shape = 'corner';
+        if (r === 3 && c === 5) shape = 'corner-rev';
+        if (r === 3 && c === 6) shape = 'corner';
+
+        // Точнечные правки для "Я"
+        if (r === 0 && c === 2) shape = 'corner-rev';
+        if (r === 1 && c === 2) shape = 'corner';
+        if (r === 1 && c === 3) shape = 'corner-rev';
+        if (r === 2 && c === 3) shape = 'corner';
       } else if (fac.id === 'reactor'){
         // Верхний поток (0,0) -> (0,3) вниз -> (2,3) вправо -> (2,6)
         // Средний поток (2,0) -> прямо по строке 2 -> (2,6)
         // Нижний поток (4,0) -> (4,4) вверх -> (2,4) вправо -> (2,6)
-        if (
-          (r === 0 && c === 3) || (r === 2 && c === 3) ||
-          (r === 4 && c === 4) || (r === 2 && c === 4)
-        ){
-          shape = 'corner';
-        }
+        
+        // Верхний поток
+        if (r === 0 && c === 2) shape = 'corner-rev';
+        if (r === 1 && c === 2) shape = 'corner';
+        if (r === 1 && c === 3) shape = 'corner';
+        if (r === 0 && c === 3) shape = 'corner-rev';
+        if (r === 0 && c === 6) shape = 'corner';
+
+        // Нижний поток
+        if (r === 4 && c === 4) shape = 'corner';
+        if (r === 3 && c === 4) shape = 'corner-rev';
+        if (r === 3 && c === 6) shape = 'corner';
+      }
+      // (0,6) — зеркальный угол вниз (если это не выход)
+      if (r === 0 && c === 6 && !(fac.output.r === 0 && fac.output.c === 6)){
+        shape = 'corner-rev';
+        rot = 0; // вход снизу -> выход вправо
       }
 
       map[keyOf(r, c)] = { shape, rot };
@@ -420,7 +473,8 @@ function showCompleteBanner(fac){
 function renderBeltVisual(beltEl, cfg){
   if (!beltEl || !cfg) return;
   beltEl.className = `fac-belt-sprite shape-${cfg.shape}`;
-  beltEl.style.transform = `rotate(${cfg.rot}deg)`;
+  const flip = cfg.shape === 'corner-rev' ? ' scaleX(-1)' : '';
+  beltEl.style.transform = `rotate(${cfg.rot}deg)${flip}`;
 }
 
 function buildBoard(fac){
@@ -442,7 +496,11 @@ function buildBoard(fac){
       if (inp){
         cell.classList.add('is-source');
         const icon = FAC_ICONS[inp.icon] || inp.icon;
-        cell.innerHTML = `<span class="fac-cell-badge mono">${inp.label}</span><span class="fac-cell-icon">${icon}</span>`;
+        cell.innerHTML = `
+          <span class="fac-cell-badge mono">${inp.label}</span>
+          <span class="fac-cell-icon">${icon}</span>
+          <span class="fac-flow-arrow" aria-hidden="true">→</span>
+        `;
       } else if (isOut){
         cell.classList.add('is-assembler');
         if (fac.isReactor) cell.classList.add('is-main-reactor');

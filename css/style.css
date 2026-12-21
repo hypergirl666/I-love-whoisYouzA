@@ -786,6 +786,19 @@ a:hover{text-shadow:0 0 8px var(--cyan)}
     inset 0 0 22px rgba(0,0,0,.55) !important;
   overflow:hidden !important;
 }
+/* квадратные фото только на первой планете (Музиция) */
+.wf-ribbon-row .polaroid.wf-grid-card.wf-square-photo .ph{
+  height:0 !important;
+  padding-bottom:100% !important;   /* высота = ширине */
+  position:relative !important;
+}
+.wf-ribbon-row .polaroid.wf-grid-card.wf-square-photo .ph img{
+  position:absolute !important;
+  inset:0 !important;
+  width:100% !important;
+  height:100% !important;
+  object-fit:cover;
+}
 .wf-ribbon-row .polaroid.wf-grid-card .cap{
   display:block !important;
   font-family:var(--mono) !important;
@@ -1337,6 +1350,34 @@ a:hover{text-shadow:0 0 8px var(--cyan)}
   box-shadow:0 0 14px rgba(0,255,102,.26);
   transform:translateY(-1px);
 }
+/* подсветка клетки-источника */
+.fac-cell.is-source{
+  border-color:rgba(0,255,102,.55);
+  box-shadow:0 0 0 1px rgba(0,255,102,.25), inset 0 0 18px rgba(0,255,102,.12);
+}
+.fac-cell.is-source .fac-cell-badge{
+  color:#66ffb2;
+}
+
+/* анимированная стрелка «куда идёт поток» */
+.fac-flow-arrow{
+  position:absolute;
+  right:-22px;
+  top:50%;
+  transform:translateY(-50%);
+  font-family:var(--mono);
+  font-size:1.6rem;
+  font-weight:800;
+  color:var(--cyan);
+  text-shadow:0 0 10px rgba(0,255,102,.85);
+  pointer-events:none;
+  animation:flowArrow 1.2s ease-in-out infinite;
+  z-index:4;
+}
+@keyframes flowArrow{
+  0%,100%{ transform:translate(0, -50%); opacity:.55; }
+  50%    { transform:translate(6px, -50%); opacity:1; }
+}
 .fac-belt-sprite{
   width:68px;
   height:68px;
@@ -1356,6 +1397,11 @@ a:hover{text-shadow:0 0 8px var(--cyan)}
 }
 /* Угловой конвейер: при 0° вход снизу -> выход влево */
 .fac-belt-sprite.shape-corner{
+  background-size:350% 350%;
+  background-position:76% 24%;
+}
+/* зеркальный угол использует ту же текстуру, что и обычный */
+.fac-belt-sprite.shape-corner-rev{
   background-size:350% 350%;
   background-position:76% 24%;
 }
@@ -1861,7 +1907,7 @@ a:hover{text-shadow:0 0 8px var(--cyan)}
   width:100%;max-width:980px;
   margin-top:20px;
   display:grid;
-  grid-template-columns:220px minmax(280px,1fr) 220px;
+  grid-template-columns:220px minmax(280px,1fr) 240px;
   gap:20px;
   align-items:center;
 }
@@ -1876,22 +1922,26 @@ a:hover{text-shadow:0 0 8px var(--cyan)}
 .side-panel-title{
   font-size:.82rem;color:var(--cyan);margin-bottom:10px;
 }
+.side-panel.ticket.ticket-cyan{
+  min-height:210px;
+}
 .luck-stat{
   display:flex;justify-content:space-between;align-items:center;
   font-size:.76rem;color:var(--dim);margin-bottom:6px;
 }
 .luck-stat b{color:var(--pink);font-size:.85rem}
 .recent-drops-list{
-  display:flex;flex-direction:column;gap:7px;
+  display:flex;flex-direction:column;gap:5px;
 }
 .recent-drop-item{
-  display:flex;align-items:center;gap:8px;
+  display:flex;align-items:center;gap:6px;
   width:100%;text-align:left;
   background:rgba(255,255,255,.32);
   border:1px dashed rgba(60,50,35,.45);
   border-radius:3px;
-  padding:6px 9px;color:#1e1b16;cursor:pointer;
-  transition:.2s;font-size:.74rem;
+  padding:5px 8px;color:#1e1b16;cursor:pointer;
+  transition:.2s;font-size:.72rem;
+  line-height:1.2;
 }
 .recent-drop-item:hover{
   border-color:var(--pink);
@@ -2051,25 +2101,29 @@ a:hover{text-shadow:0 0 8px var(--cyan)}
   display:flex;
   align-items:center;
   justify-content:space-between;
-  gap:8px;
+  gap:6px;
   margin-bottom:6px;
+  flex-wrap:nowrap;
 }
 .ticket-title{
   font-family:var(--mono);
-  font-size:.82rem;
+  font-size:.78rem;
   font-weight:700;
   color:#f0e6cc;
   letter-spacing:.01em;
+  white-space:nowrap;
 }
 .ticket-serial{
   font-family:var(--mono);
-  font-size:.66rem;
+  font-size:.62rem;
   color:#c8b68f;
-  letter-spacing:.08em;
+  letter-spacing:.04em;
   border:1px dashed rgba(180,160,120,.5);
-  padding:1px 6px;
+  padding:1px 5px;
   border-radius:3px;
   background:rgba(255,255,255,.04);
+  white-space:nowrap;
+  flex-shrink:0;
 }
 
 .ticket-perf{

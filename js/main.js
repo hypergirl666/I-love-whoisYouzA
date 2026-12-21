@@ -150,10 +150,10 @@ let luckBoost = false;
 const RECENT_MEM_KEY = 'ns_recent_memories';
 const SLOT_SYMBOLS = ['💋', '❄️', '🎰', '✨'];
 const SLOT_PERKS = [
-  'Джекпот 3 января: один внеплановый поцелуй при встрече 💋',
-  'Зимний бонус: тёплые обнимашки без очереди ❄️',
-  'Счастливый спин: право выбрать следующий фильм или катку 🎰',
-  'Искра удачи: +100 к настроению на весь вечер ✨',
+  { symbol: '💋', text: 'Джекпот: фотокарточка с поцелуем 💋' },
+  { symbol: '❄️', text: 'Зимний бонус: тёплые виртуальные обнимашки без очереди ❄️' },
+  { symbol: '🎰', text: 'Счастливый спин: право выбрать следующий фильм или игру 🎰' },
+  { symbol: '✨', text: 'Искра удачи: +100 к настроению на весь вечер ✨' },
 ];
 
 function getSeenMemories(){
@@ -169,7 +169,7 @@ function getRecentMemories(){
 function pushRecentMemory(idx){
   const list = getRecentMemories().filter(x => x !== idx);
   list.unshift(idx);
-  LS.set(RECENT_MEM_KEY, list.slice(0, 5));
+  LS.set(RECENT_MEM_KEY, list.slice(0, 6));
 }
 
 function buildWheelSvg(seenSet){
@@ -426,8 +426,8 @@ function renderRouletteScreen(){
           r1.textContent = pick;
           r2.textContent = pick;
           r3.textContent = pick;
-          const perk = SLOT_PERKS[Math.floor(Math.random() * SLOT_PERKS.length)];
-          slotResult.textContent = perk;
+          const perkObj = SLOT_PERKS.find(p => p.symbol === pick) || SLOT_PERKS[0];
+          slotResult.textContent = perkObj.text;
           playClick(1480);
         } else {
           r1.textContent = '💋';

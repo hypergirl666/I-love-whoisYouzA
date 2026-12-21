@@ -50,6 +50,7 @@ const ACH_LIST = {
   easter_factory:  ['Логистика',            'Нашёл пасхалку на заводе'],
   easter_bugfix:   ['Жук-путешественник',   'Нашёл пасхалку в терминале'],
   easter_minecraft:['Курица на крыше',      'Нашёл пасхалку в майнкрафте'],
+  easter_meow:     ['Мяуватит!',            'Ты меня уже затискал!'],
 };
 
 /* ---------- хранилище ---------- */
@@ -87,6 +88,7 @@ function unlockAch(id){
   const [title, desc] = ACH_LIST[id] || [id, ''];
   toast(`🏆 Достижение получено!<b>${title}</b>${desc}`);
   playClick(1200);
+  if (typeof updateAchCounter === 'function') updateAchCounter();
   return true;
 }
 function toast(html){
@@ -111,6 +113,97 @@ function playClick(freq = 880){
     o.start(); o.stop(audioCtx.currentTime + 0.12);
   }catch(e){}
 }
+/* ---------- дополнительные звуки ---------- */
+function playTone(freq, dur = 0.12, type = 'sine', vol = 0.05){
+  if (LS.get(MUTE_KEY, false)) return;
+  try{
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  }catch(e){}
+}
+
+function playSuccess(){
+  [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => playTone(f, 0.18, 'triangle', 0.06), i * 90));
+}
+
+function playHover(){
+  playTone(1320, 0.05, 'sine', 0.025);
+}
+
+function playHoverSoft(){
+  playTone(880, 0.04, 'sine', 0.02);
+}
+
+/* ---------- паровоз: короткий гудок + пых ---------- */
+function playSwipe(){
+  if (LS.get(MUTE_KEY, false)) return;
+  try{
+    audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+    const now = audioCtx.currentTime;
+
+    // 1) Гудок — два тона (малая терция), как у паровоза
+    const freqs = [440, 523]; // ля + до — «ду-ду»
+    freqs.forEach((f, i) => {
+      const o = audioCtx.createOscillator();
+      const g = audioCtx.createGain();
+      o.type = 'sawtooth';
+      o.frequency.setValueAtTime(f * 0.96, now);
+      o.frequency.linearRampToValueAtTime(f, now + 0.05);
+      o.frequency.linearRampToValueAtTime(f * 0.98, now + 0.28);
+
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(0.04, now + 0.02);
+      g.gain.setValueAtTime(0.04, now + 0.22);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
+
+      o.connect(g); g.connect(audioCtx.destination);
+      o.start(now + i * 0.01);
+      o.stop(now + 0.35);
+    });
+
+    // 2) «Пфф» — короткий пар
+    const noiseBuf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * 0.18), audioCtx.sampleRate);
+    const data = noiseBuf.getChannelData(0);
+    for (let j = 0; j < data.length; j++){
+      data[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / data.length, 2);
+    }
+    const noise = audioCtx.createBufferSource();
+    noise.buffer = noiseBuf;
+    const bp = audioCtx.createBiquadFilter();
+    bp.type = 'bandpass';
+    bp.frequency.value = 1200;
+    bp.Q.value = 0.9;
+    const ng = audioCtx.createGain();
+    ng.gain.setValueAtTime(0.0001, now);
+    ng.gain.exponentialRampToValueAtTime(0.03, now + 0.01);
+    ng.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+    noise.connect(bp); bp.connect(ng); ng.connect(audioCtx.destination);
+    noise.start(now);
+    noise.stop(now + 0.2);
+  }catch(e){}
+}
+
+function playOpen(){
+  playTone(520, 0.08, 'sine', 0.04);
+  setTimeout(() => playTone(780, 0.08, 'sine', 0.04), 60);
+}
+
+function playError(){
+  playTone(180, 0.14, 'sawtooth', 0.05);
+  setTimeout(() => playTone(120, 0.18, 'sawtooth', 0.05), 90);
+}
+
+function playMeow(){
+  // «мяу» через два тона: восходящий + нисходящий
+  playTone(620, 0.14, 'sine', 0.05);
+  setTimeout(() => playTone(820, 0.12, 'sine', 0.05), 80);
+  setTimeout(() => playTone(680, 0.16, 'sine', 0.045), 170);
+}
 function toggleMute(){
   LS.set(MUTE_KEY, !LS.get(MUTE_KEY, false));
   updateMuteBtn(); return LS.get(MUTE_KEY, false);
@@ -134,7 +227,7 @@ function showModal(title, html, overlayId = 'overlay'){
   ov.querySelector('.close-x').onclick = () => ov.remove();
   ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
   document.body.appendChild(ov);
-  playClick();
+  playOpen();
   return ov;
 }
 function closeModal(){
@@ -514,6 +607,11 @@ function openMemoryZone(){
   renderRouletteScreen();
 }
 
+function updateAchCounter(){
+  const ac = document.getElementById('achCount');
+  if (ac) ac.textContent = LS.get(ACH_KEY, []).length + '/' + Object.keys(ACH_LIST).length;
+}
+
 /* ---------- инициализация хаба ---------- */
 function initHub(){
   const daysEl = document.getElementById('days');
@@ -550,8 +648,15 @@ function initHub(){
     } else { st.textContent = 'открыто'; }
   });
 
-  const ac = document.getElementById('achCount');
-  if (ac) ac.textContent = LS.get(ACH_KEY, []).length + '/' + Object.keys(ACH_LIST).length;
+  document.querySelectorAll('.zone-card, .stat-card, .fac-hub-card').forEach(el => {
+    el.addEventListener('mouseenter', playHoverSoft);
+  });
+  document.querySelectorAll('.avatar').forEach(av => {
+    av.addEventListener('click', playMeow);
+    av.style.cursor = 'pointer';
+  });
+
+  updateAchCounter();
 
   const rb = document.getElementById('rouletteBtn');
   if (rb) rb.onclick = openMemoryZone;
@@ -566,10 +671,43 @@ function initHub(){
 
   const mb = document.getElementById('muteBtn');
   if (mb){ mb.onclick = () => { toggleMute() ? null : playClick(); }; updateMuteBtn(); }
-}
 
-function openMemoryZone(){
-  renderRouletteScreen();
+  /* ---------- пасхалка: мяу на аватаре + достижение за 10 кликов ---------- */
+  const meowTexts = [
+    'мяу', 'мяуу', 'мяу мяу', 'мррр', 'мяу-мяу-мяу', 'мурр', 'мяу ♡',
+    'типа мяу', 'мяууууу', 'мур-мяу', 'мау', 'мяу-и-всё'
+  ];
+  let meowIdx = 0;
+  let meowClicks = 0;
+  const MEOW_ACH_KEY = 'ns_meow_clicks';
+
+  document.querySelectorAll('.avatar').forEach(av => {
+    av.style.cursor = 'pointer';
+    av.addEventListener('click', () => {
+      if (typeof playMeow === 'function') playMeow();
+
+      const msg = meowTexts[meowIdx % meowTexts.length];
+      meowIdx++;
+
+      meowClicks = (LS.get(MEOW_ACH_KEY, 0) || 0) + 1;
+      LS.set(MEOW_ACH_KEY, meowClicks);
+
+      if (typeof toast === 'function'){
+        toast(`<b>🐱 ${msg}</b>аватар ответил`);
+      }
+
+      av.animate([
+        { transform: 'translateY(0) rotate(0)' },
+        { transform: 'translateY(-6px) rotate(-6deg)' },
+        { transform: 'translateY(0) rotate(0)' }
+      ], { duration: 400, easing: 'ease-out' });
+
+      // достижение на 10-м клике
+      if (meowClicks === 10){
+        unlockAch('easter_meow');
+      }
+    });
+  });
 }
 
 /* ---------- глобальный снегопад на всех страницах ---------- */
@@ -617,6 +755,18 @@ function applyZoneHeaderIcons(){
     h1.prepend(span);
   });
 }
+
+/* ---------- плавные переходы между страницами ---------- */
+document.querySelectorAll('a[href]').forEach(a => {
+  const href = a.getAttribute('href');
+  if (!href || href.startsWith('#') || href.startsWith('http') || a.target === '_blank') return;
+  a.addEventListener('click', (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; // не мешаем открывать в новой вкладке
+    e.preventDefault();
+    document.body.classList.add('page-leaving');
+    setTimeout(() => { window.location.href = href; }, 320);
+  });
+});
 
 initHub();
 renderGlobalSnow();

@@ -762,8 +762,9 @@ a:hover{text-shadow:0 0 8px var(--cyan)}
   border-radius:3px !important;
   border:1px solid rgba(255,255,255,.75) !important;
   box-shadow:
-    0 12px 24px rgba(0,0,0,.68),
-    0 3px 6px rgba(0,0,0,.45),
+    0 22px 40px rgba(0,0,0,.78),
+    0 8px 16px rgba(0,0,0,.55),
+    0 2px 4px rgba(0,0,0,.5),
     inset 0 0 18px rgba(175,155,125,.22) !important;
   transition:transform .28s cubic-bezier(.22,1,.36,1), filter .35s ease, opacity .35s ease, box-shadow .28s ease !important;
 }
@@ -818,8 +819,9 @@ a:hover{text-shadow:0 0 8px var(--cyan)}
 .wf-ribbon-row .polaroid.wf-grid-card:not(.hidden-shot):hover{
   transform:rotate(0deg) translateY(-4px) scale(1.02) !important;
   box-shadow:
-    0 18px 34px rgba(0,0,0,.78),
-    0 0 18px rgba(255,30,66,.35) !important;
+    0 28px 48px rgba(0,0,0,.85),
+    0 10px 20px rgba(0,0,0,.6),
+    0 0 22px rgba(255,30,66,.45) !important;
   z-index:5 !important;
 }
 .neon-ribbon-divider{
@@ -1453,6 +1455,55 @@ a:hover{text-shadow:0 0 8px var(--cyan)}
   }
 }
 
+/* вспышка победы */
+.victory-flash{
+  position:fixed;
+  inset:0;
+  z-index:70;
+  pointer-events:none;
+  background:radial-gradient(circle at 50% 50%,
+    rgba(255,255,255,.85) 0%,
+    rgba(255,226,122,.6) 20%,
+    rgba(255,30,66,.35) 45%,
+    transparent 70%);
+  animation:victoryFlash 0.9s ease-out forwards;
+}
+@keyframes victoryFlash{
+  0%{opacity:0; transform:scale(.5)}
+  30%{opacity:1; transform:scale(1.05)}
+  100%{opacity:0; transform:scale(1.6)}
+}
+
+/* расходящиеся лучи */
+.victory-burst{
+  position:fixed;
+  left:50%; top:50%;
+  width:10px; height:10px;
+  z-index:71;
+  pointer-events:none;
+  background:conic-gradient(from 0deg,
+    transparent 0deg, rgba(255,226,122,.9) 8deg, transparent 16deg,
+    transparent 30deg, rgba(255,30,66,.9) 38deg, transparent 46deg,
+    transparent 60deg, rgba(0,255,102,.9) 68deg, transparent 76deg,
+    transparent 90deg, rgba(255,226,122,.9) 98deg, transparent 106deg,
+    transparent 120deg, rgba(255,30,66,.9) 128deg, transparent 136deg,
+    transparent 150deg, rgba(0,255,102,.9) 158deg, transparent 166deg,
+    transparent 180deg, rgba(255,226,122,.9) 188deg, transparent 196deg,
+    transparent 210deg, rgba(255,30,66,.9) 218deg, transparent 226deg,
+    transparent 240deg, rgba(0,255,102,.9) 248deg, transparent 256deg,
+    transparent 270deg, rgba(255,226,122,.9) 278deg, transparent 286deg,
+    transparent 300deg, rgba(255,30,66,.9) 308deg, transparent 316deg,
+    transparent 330deg, rgba(0,255,102,.9) 338deg, transparent 346deg);
+  border-radius:50%;
+  transform:translate(-50%,-50%) scale(0);
+  animation:victoryBurst 1.2s ease-out forwards;
+  filter:drop-shadow(0 0 20px rgba(255,226,122,.8));
+}
+@keyframes victoryBurst{
+  0%{transform:translate(-50%,-50%) scale(0); opacity:0}
+  20%{opacity:1}
+  100%{transform:translate(-50%,-50%) scale(60); opacity:0}
+}
 
 /* ---------- терминал (bugfix) --- */
 .terminal{background:#050807;border:1px solid #1d3a2a;border-radius:14px;padding:20px;
@@ -1820,20 +1871,103 @@ a:hover{text-shadow:0 0 8px var(--cyan)}
   text-transform:lowercase;width:240px
 }
 .secret-box input:focus{box-shadow:0 0 14px rgba(0,255,102,.5)}
-.prize{background:var(--panel2);border:1px dashed var(--pink);border-radius:14px;padding:26px;
-  max-width:520px;margin:22px auto 0;font-family:var(--mono);color:var(--pink);line-height:1.8;
-  box-shadow:0 0 30px rgba(255,30,66,.3);animation:popIn .6s}
-.confetti{position:fixed;top:-20px;font-size:1.3rem;z-index:50;pointer-events:none;
-  animation:fall linear forwards}
-@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.2}}
+.prize{
+  position:relative;
+  background:var(--panel2);
+  border:1px dashed var(--pink);
+  border-radius:14px;
+  padding:26px;
+  max-width:520px;
+  margin:22px auto 0;
+  font-family:var(--mono);
+  color:var(--pink);
+  line-height:1.8;
+  box-shadow:0 0 30px rgba(255,30,66,.3);
+  animation:prizeIn .9s cubic-bezier(0.22,1,.36,1);
+  overflow:hidden;
+  isolation:isolate;
+}
+.prize::before{
+  content:'';
+  position:absolute;
+  left:50%;
+  top:50%;
+  width:560px;
+  height:560px;
+  transform:translate(-50%,-50%);
+  background:conic-gradient(from 0deg,
+    transparent 0deg,
+    rgba(255,226,122,.55) 25deg,
+    transparent 55deg,
+    transparent 115deg,
+    rgba(255,30,66,.5) 145deg,
+    transparent 175deg,
+    transparent 235deg,
+    rgba(0,255,102,.45) 265deg,
+    transparent 295deg,
+    transparent 355deg,
+    rgba(255,226,122,.55) 360deg);
+  border-radius:50%;
+  filter:blur(22px);
+  opacity:.55;
+  animation:prizeSpin 9s linear infinite;
+  pointer-events:none;
+  z-index:0;
+  mask-image:radial-gradient(circle at 50% 50%, #000 55%, transparent 92%);
+  -webkit-mask-image:radial-gradient(circle at 50% 50%, #000 55%, transparent 92%);
+}
+.prize > *{
+  position:relative;
+  z-index:1;
+}
+@keyframes prizeIn{
+  0%  { opacity:0; transform:scale(.6) rotate(-6deg); filter:brightness(2.4) }
+  60% { opacity:1; transform:scale(1.06) rotate(2deg); filter:brightness(1.4) }
+  100%{ opacity:1; transform:scale(1) rotate(0); filter:brightness(1) }
+}
+@keyframes prizeSpin{
+  from{ transform:translate(-50%,-50%) rotate(0) }
+  to  { transform:translate(-50%,-50%) rotate(360deg) }
+}
 
-.easter{position:fixed;right:16px;bottom:16px;font-size:1.4rem;opacity:.4;cursor:pointer;z-index:60;
-  transition:.2s;filter:grayscale(.6)}
-.easter:hover{opacity:1;transform:scale(1.3) rotate(-10deg);filter:none}
+.easter{
+  position:fixed;
+  font-size:1.4rem;
+  opacity:.45;
+  cursor:pointer;
+  z-index:60;
+  transition:.25s;
+  filter:grayscale(.5);
+}
+.easter:hover{
+  opacity:1;
+  transform:scale(1.3) rotate(-10deg);
+  filter:none;
+}
+/* разные углы для разных страниц */
+.easter--br{ right:16px; bottom:16px; }
+.easter--bl{ left:16px;  bottom:16px; }
+.easter--tr{ right:16px; top:16px; }
+.easter--tl{ left:16px;  top:16px; }
 
 @media (max-width:600px){
   .mc-grid{grid-template-columns:repeat(12,24px)}
   .mc-cell{width:24px;height:24px;font-size:.5rem}
+}
+
+/* ---------- конфетти (финал + завод) ---------- */
+.confetti{
+  position:fixed;
+  top:-40px;
+  font-size:1.3rem;
+  z-index:80;
+  pointer-events:none;
+  animation:fall linear forwards;
+  will-change:transform;
+}
+@keyframes fall{
+  0%  { transform:translateY(0) rotate(0); opacity:1; }
+  100%{ transform:translateY(115vh) rotate(var(--rot, 720deg)); opacity:.15; }
 }
 
 /* ---------- отдельный экран колеса воспоминаний (поцелуйчики) ---------- */
@@ -2047,11 +2181,18 @@ a:hover{text-shadow:0 0 8px var(--cyan)}
   width:100%;
   height:100%;
 }
+/* усиленное мигание гирлянды */
 .top-garland .glow{
-  animation:garlandPulse 2.6s ease-in-out infinite;
+  animation:garlandPulse 2.6s ease-in-out infinite, garlandGlow 1.8s ease-in-out infinite alternate;
+  transform-origin:center top;
 }
-.top-garland .glow:nth-child(3n){ animation-delay:.5s; }
-.top-garland .glow:nth-child(3n+1){ animation-delay:1s; }
+.top-garland .glow:nth-child(3n){ animation-delay:.5s, .3s; }
+.top-garland .glow:nth-child(3n+1){ animation-delay:1s, .7s; }
+
+@keyframes garlandGlow{
+  from{ filter:brightness(.9); }
+  to  { filter:brightness(1.4) drop-shadow(0 0 12px rgba(255,226,122,.9)); }
+}
 
 /* ---------- лотерейные билеты (рулетка) ---------- */
 .side-panel.ticket,
@@ -2201,4 +2342,21 @@ a:hover{text-shadow:0 0 8px var(--cyan)}
   text-align:center;
   font-size:.76rem;
   min-height:1.2em;
+}
+
+/* плавный вход страницы */
+body{
+  animation:pageEnter .45s ease-out;
+}
+@keyframes pageEnter{
+  from{ opacity:0; transform:translateY(6px); }
+  to  { opacity:1; transform:translateY(0); }
+}
+
+/* плавный выход (добавляется через JS) */
+body.page-leaving{
+  animation:pageLeave .35s ease-in forwards;
+}
+@keyframes pageLeave{
+  to{ opacity:0; transform:translateY(-6px); }
 }

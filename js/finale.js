@@ -53,7 +53,7 @@ if (!isFinaleOpen()){
       unlockAch('secret_word');
       document.getElementById('prizeBox').innerHTML = `<div class="prize">🎁 СЕКРЕТ РАСКРЫТ<br><br>${PRIZE}</div>`;
       confetti();
-      playClick(1600);
+      playSuccess();
     } else {
       document.getElementById('secretInput').classList.add('shake');
       setTimeout(() => document.getElementById('secretInput').classList.remove('shake'), 350);
@@ -64,15 +64,23 @@ if (!isFinaleOpen()){
   document.getElementById('secretInput').addEventListener('keydown', e => { if (e.key === 'Enter') tryCode(); });
 
   function confetti(){
-    for (let i = 0; i < 40; i++){
+    const icons = CONFETTI.concat(['✨','🌟','💫','🎉']);
+    for (let i = 0; i < 120; i++){
       const c = document.createElement('div');
       c.className = 'confetti';
-      c.textContent = CONFETTI[Math.floor(Math.random()*CONFETTI.length)];
+      c.textContent = icons[Math.floor(Math.random()*icons.length)];
       c.style.left = Math.random()*100 + 'vw';
-      c.style.animationDuration = (2 + Math.random()*2.5) + 's';
-      c.style.animationDelay = Math.random()*1.5 + 's';
+      c.style.fontSize = `${0.9 + Math.random() * 1.2}rem`;
+      c.style.animationDuration = (1.8 + Math.random()*2.6) + 's';
+      c.style.animationDelay = (Math.random()*1.2) + 's';
+      c.style.setProperty('--rot', `${Math.random()*720-360}deg`);
       document.body.appendChild(c);
-      setTimeout(() => c.remove(), 6000);
+      setTimeout(() => c.remove(), 6500);
     }
+    // вспышка
+    const flash = document.createElement('div');
+    flash.className = 'victory-flash';
+    document.body.appendChild(flash);
+    setTimeout(() => flash.remove(), 900);
   }
 }

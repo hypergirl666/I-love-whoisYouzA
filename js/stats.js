@@ -106,14 +106,68 @@ TIMELINE.forEach(ev => {
   tl.appendChild(n);
 });
 
-// --- синхронизация мини-поезда с таймлайном ---
 const tlScroll = document.getElementById('timelineScroll');
 const trainSlider = document.getElementById('trainSlider');
+let swipeTimer = null;
+let trainFadeTimer = null;
+
+/* ---------- звук колёс поезда (audio/train.mp3, с 3-й сек) ---------- */
+const trainSound = new Audio('../audio/train.mp3');
+trainSound.loop = true;
+trainSound.volume = 0.5;
+
+function startTrainSound(){
+  if (LS.get(MUTE_KEY, false)) return;
+  try{
+    if (!trainSound._started){
+      trainSound._started = true;
+    }
+    if (trainFadeTimer){
+      clearTimeout(trainFadeTimer);
+      trainFadeTimer = null;
+    }
+    if (trainSound.paused){
+      trainSound.volume = 0.5;
+      trainSound.play().catch(() => {});
+    }
+  }catch(e){}
+}
+
+function fadeOutTrainSound(duration = 1200){
+  // плавно понижаем громкость до 0 за duration мс, потом pause
+  const startVol = trainSound.volume;
+  const start = performance.now();
+  function step(t){
+    const k = Math.min(1, (t - start) / duration);
+    trainSound.volume = Math.max(0, startVol * (1 - k));
+    if (k < 1){
+      requestAnimationFrame(step);
+    } else {
+      trainSound.pause();
+      trainSound.volume = 0.5; // вернём громкость для следующего запуска
+    }
+  }
+  requestAnimationFrame(step);
+}
+
+function scheduleStopTrainSound(){
+  // ждём 5 секунд после последнего движения, потом плавно гасим
+  if (trainFadeTimer) clearTimeout(trainFadeTimer);
+  trainFadeTimer = setTimeout(() => {
+    trainFadeTimer = null;
+    fadeOutTrainSound(1200);
+  }, 3000);
+}
+
 if (tlScroll && trainSlider){
   trainSlider.addEventListener('input', () => {
+    startTrainSound();
+    scheduleStopTrainSound();
+
     const maxScroll = tlScroll.scrollWidth - tlScroll.clientWidth;
     tlScroll.scrollLeft = (trainSlider.value / 100) * maxScroll;
   });
+
   tlScroll.addEventListener('scroll', () => {
     const maxScroll = tlScroll.scrollWidth - tlScroll.clientWidth;
     if (maxScroll > 0){

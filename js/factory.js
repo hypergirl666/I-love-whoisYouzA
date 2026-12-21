@@ -334,17 +334,12 @@ function getDefaultBelts(fac){
         if (r === 1 && c === 2) shape = 'corner';
         if (r === 1 && c === 3) shape = 'corner';
         if (r === 0 && c === 3) shape = 'corner-rev';
-        if (r === 0 && c === 6) shape = 'corner';
+        if (r === 0 && c === 6) shape = 'corner-rev';
 
         // Нижний поток
         if (r === 4 && c === 4) shape = 'corner';
         if (r === 3 && c === 4) shape = 'corner-rev';
         if (r === 3 && c === 6) shape = 'corner';
-      }
-      // (0,6) — зеркальный угол вниз (если это не выход)
-      if (r === 0 && c === 6 && !(fac.output.r === 0 && fac.output.c === 6)){
-        shape = 'corner-rev';
-        rot = 0; // вход снизу -> выход вправо
       }
 
       map[keyOf(r, c)] = { shape, rot };
@@ -563,15 +558,36 @@ function renderItemsAndBelts(fac){
 }
 
 function spawnConfettiBurst(){
-  const icons = ['💖', '🧪', '✨', '💜', '🩵'];
-  for (let i = 0; i < 26; i++){
+  const icons = ['💖', '🧪', '✨', '💜', '🩵', '⚙️', '🔩', '💥', '⭐', '🌟'];
+  // 1) Много конфетти
+  for (let i = 0; i < 90; i++){
     const el = document.createElement('div');
     el.className = 'confetti';
     el.textContent = icons[i % icons.length];
     el.style.left = `${Math.random() * 96 + 2}vw`;
-    el.style.animationDuration = `${1.8 + Math.random() * 1.6}s`;
+    el.style.fontSize = `${0.9 + Math.random() * 1.1}rem`;
+    el.style.animationDuration = `${1.6 + Math.random() * 2.4}s`;
+    el.style.animationDelay = `${Math.random() * 0.8}s`;
+    el.style.setProperty('--rot', `${Math.random() * 720 - 360}deg`);
     document.body.appendChild(el);
-    setTimeout(() => el.remove(), 3600);
+    setTimeout(() => el.remove(), 5000);
+  }
+
+  // 2) Вспышка по центру
+  const flash = document.createElement('div');
+  flash.className = 'victory-flash';
+  document.body.appendChild(flash);
+  setTimeout(() => flash.remove(), 900);
+
+  // 3) Расходящиеся лучи
+  const burst = document.createElement('div');
+  burst.className = 'victory-burst';
+  document.body.appendChild(burst);
+  setTimeout(() => burst.remove(), 1200);
+
+  // 4) Звук победы (аккорд)
+  if (typeof playClick === 'function'){
+    [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => playClick(f), i * 90));
   }
 }
 
